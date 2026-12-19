@@ -2,6 +2,8 @@
  "plan": "90-day expected cost / expected payments (day 0, 30, 60 while still waiting)",
  "data": "out-of-fold calibrated predictions, pets listed today, adoption day drawn inside the true class",
  "draws": 50,
+ "coverage_individual_rescuer_prices": 0.999,
+ "monthly_rm_single_pets_individual_median": 143.1,
  "coverage": {
   "all listings": {
    "listings": 14993,

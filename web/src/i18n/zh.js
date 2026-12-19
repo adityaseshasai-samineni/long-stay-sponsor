@@ -137,7 +137,7 @@ export default {
 
   "goal.title": "未来 30 天的照顾费用",
   "goal.range": "大约在 {lo} 至 {hi} 之间，取决于它何时被领养。",
-  "goal.note": "90 天合计：{g90}。按收容所价格计算；尚未完成的兽医项目只计一次。",
+  "goal.note": "90 天合计：{g90}。{prices}尚未完成的兽医项目只计一次。",
   "item.vaccination": "疫苗接种",
   "item.deworming": "驱虫",
   "item.sterilisation": "绝育",

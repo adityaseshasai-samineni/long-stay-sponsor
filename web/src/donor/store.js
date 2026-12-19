@@ -6,7 +6,8 @@ const DAY = 864e5;
 const blank = () => ({
   gifts: [], views: {}, filters: { species: "all", state: "all" },
   clock: 0, epoch: null, plans: [], updates: [], seen: 0, // seen = updates already shown on My sponsorships
-  pets: {}, // petId -> { since, done: [vet items], pot, adopted: day | undefined }, only for pets this donor follows
+  pays: [], // real times and amounts of recent payments, for the limits (kept when history is cleared)
+  pets: {}, // petId -> { since, done: [vet items], pot, verified, adopted: day | undefined }, only for pets this donor follows
 });
 
 let data = (() => {
@@ -38,7 +39,14 @@ export const petState = (petId) => data.pets[petId] ?? null;
 export function markVet(petId, item) { data.pets[petId].done.push(item); save(); }
 /** Money set aside for a pet from earlier months (after food, care and vet items). */
 export function setPot(petId, amount) { data.pets[petId].pot = amount; save(); }
+export function markVerified(petId) { data.pets[petId].verified = true; save(); }
 export function markAdopted(petId, day) { data.pets[petId].adopted = day; save(); }
+
+export const payments = () => data.pays;
+export function notePayment(amount) {
+  data.pays = [...data.pays, { at: Date.now(), amount }].filter((p) => Date.now() - p.at < DAY);
+  save();
+}
 
 // ------------------------------------------------------------------ monthly sponsorships
 export const plans = () => data.plans;
@@ -73,7 +81,7 @@ export function setFilter(k, v) { data.filters[k] = v; save(); }
 /** Clear history; returns a function that restores it (for Undo). */
 export function clearHistory() {
   const before = structuredClone(data);
-  data = { ...blank(), filters: data.filters };
+  data = { ...blank(), filters: data.filters, pays: data.pays };
   save();
   return () => { data = before; save(); };
 }

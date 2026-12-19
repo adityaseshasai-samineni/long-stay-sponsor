@@ -1,0 +1,77 @@
+// Checks the safeguards: browser fingerprints match Python's, edited copies are caught and
+// different photos aren't, and the limits and review rules do what they say.
+// Needs artifacts/parity/photo (ml/build_photo.py, ml/duplicates.py parity). Run: npm run safeguards:check
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import * as ort from "onnxruntime-web";
+import { squash } from "../src/photo/preprocess.js";
+import { appealFromImage } from "../src/photo/appeal.js";
+import { compare, fingerprint, signature } from "../src/photo/signature.js";
+import { findCopy, pieces, textSimilarity } from "../src/safeguards/copies.js";
+import { canReport, paymentLimit } from "../src/safeguards/limits.js";
+
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+const review = await import("../src/safeguards/review.js");
+
+const root = fileURLToPath(new URL("../../", import.meta.url)), dir = root + "artifacts/parity/photo/";
+const read = (p) => JSON.parse(readFileSync(p, "utf8"));
+const py = read(dir + "fingerprints.json"), cases = read(dir + "cases.json");
+const head = read(root + "web/public/models/photo_appeal.json");
+const session = await ort.InferenceSession.create(root + "web/public/models/" + head.backbone_file);
+
+// 1. Fingerprints equal Python's, bit for bit
+let wrong = 0;
+const sigs = [];
+const sign = async (px, w, h) => { const img = squash(px, w, h, 3); return signature(img, (await appealFromImage(ort, session, head, img)).embedding); };
+for (const [i, c] of cases.entries()) {
+  const px = new Uint8Array(readFileSync(dir + c.file)), img = squash(px, c.width, c.height, 3);
+  const eq = (a, b) => a.forEach((v, k) => { if (v !== b[k]) wrong++; });
+  eq(fingerprint(img), py.photos[i].f); eq(fingerprint(img, true), py.photos[i].m);
+  sigs.push(await sign(px, c.width, c.height));
+}
+assert.equal(wrong, 0, "fingerprint bytes differ from Python");
+const sim = textSimilarity(pieces(py.text.a), pieces(py.text.b));
+assert.ok(Math.abs(sim - py.text.jaccard) < 1e-12, "text similarity differs from Python");
+
+// 2. A mirrored copy and a 10% crop are caught; different photos aren't
+const listing = (s, rescuer, extra = {}) => ({ PetID: "x", Description: "", rescuer, signatures: [s], ...extra });
+let mirrored = 0, cropped = 0, falseAlarms = 0;
+for (const [i, c] of cases.entries()) {
+  const px = new Uint8Array(readFileSync(dir + c.file)), w = c.width, h = c.height;
+  const flip = new Uint8Array(px.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) flip[(y * w + x) * 3 + k] = px[(y * w + w - 1 - x) * 3 + k];
+  const x0 = Math.floor(w * 0.05), y0 = Math.floor(h * 0.05), cw = Math.floor(w * 0.9), ch = Math.floor(h * 0.9), cut = new Uint8Array(cw * ch * 3);
+  for (let y = 0; y < ch; y++) cut.set(px.subarray(((y + y0) * w + x0) * 3, ((y + y0) * w + x0 + cw) * 3), y * cw * 3);
+  const original = [listing(sigs[i], "a")];
+  mirrored += findCopy(listing(await sign(flip, w, h), "b"), original)?.kind === "photo";
+  cropped += findCopy(listing(await sign(cut, cw, ch), "b"), original)?.kind === "photo";
+  for (let j = 0; j < i; j++) if (findCopy(listing(sigs[j], "b"), original)) falseAlarms++;
+}
+assert.equal(mirrored, cases.length); assert.ok(cropped >= cases.length - 1, `crops caught: ${cropped}`); assert.equal(falseAlarms, 0);
+assert.equal(compare(sigs[0], sigs[0]).bits, 0);
+
+// 3. Text counts between rescuers only, and another rescuer's match comes first
+const text = "This gentle cat was found near the market and has been living with us since March. She likes quiet rooms, eats well and uses the tray every time.";
+const a = listing(sigs[0], "a", { Description: text }), b = listing(sigs[1], "b", { Description: text.toUpperCase() + "!!" });
+assert.equal(findCopy(b, [a])?.kind, "text"); assert.equal(findCopy({ ...b, rescuer: "a" }, [a]), null);
+assert.equal(findCopy(listing(sigs[0], "a"), [listing(sigs[0], "a"), listing(sigs[0], "c")]).sameRescuer, false);
+
+// 4. Payment and report limits
+const now = 1e12, pay = (minsAgo, amount = 30) => ({ at: now - minsAgo * 6e4, amount });
+assert.equal(paymentLimit([1, 2, 3, 4].map((m) => pay(m)), 30, now), null);
+assert.deepEqual(paymentLimit([1, 2, 3, 4, 5].map((m) => pay(m)), 30, now), { reason: "burst", minutes: 5 });
+assert.equal(paymentLimit([11, 12, 13, 14, 15].map((m) => pay(m)), 30, now), null);
+assert.equal(paymentLimit([100, 200, 300, 400, 500, 600, 700, 800, 900, 1000].map((m) => pay(m)), 30, now).reason, "day");
+assert.equal(paymentLimit([pay(60, 4990)], 30, now).reason, "day"); assert.equal(paymentLimit([pay(1500, 4990)], 30, now), null);
+assert.equal(canReport([now - 1, now - 2], now), true); assert.equal(canReport([now - 1, now - 2, now - 3], now), false);
+
+// 5. Review queue: a report holds payouts but not the listing; a failed check holds the listing
+review.addReview({ petId: "p", kind: "report" }); assert.equal(review.reviewState("p"), "reported");
+review.addReview({ petId: "p", kind: "copy" }); assert.equal(review.reviewState("p"), "held");
+review.decide("p", "fine"); assert.equal(review.reviewState("p"), null);
+review.addReview({ petId: "p", kind: "goal" }); review.decide("p", "removed"); assert.equal(review.reviewState("p"), "removed");
+
+console.log(`fingerprints: ${cases.length} photos identical to Python; mirrored ${mirrored}/${cases.length}, cropped 10% ${cropped}/${cases.length} caught, 0 false alarms in ${cases.length * (cases.length - 1) / 2} pairs`);
+console.log("SAFEGUARDS OK");

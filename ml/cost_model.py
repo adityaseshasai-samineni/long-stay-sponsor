@@ -71,13 +71,14 @@ def care_day_stats(p: np.ndarray, waited: np.ndarray, horizon: float) -> dict[st
     return {"mean": mean, "sd": sd, **q}
 
 
-def daily_cost(df: pd.DataFrame, level: str = "central", overhead: bool = False) -> np.ndarray:
+def daily_cost(df: pd.DataFrame, level: str = "central", overhead: bool = False, carer: str | None = None) -> np.ndarray:
     dc = PRICES["daily_care"]
     mult = PRICES["food_multiplier"]
     species = np.where(df.Type.to_numpy() == 2, "cat", "dog")
     size = df.MaturitySize.clip(1, 4).astype(int).astype(str).to_numpy()
     m = np.array([mult[s][z] for s, z in zip(species, size)])
-    per_animal = dc["food"][level] * m + dc["routine_medical"][level]
+    food = PRICES["carers"][carer]["food"] if carer else dc["food"][level]
+    per_animal = food * m + dc["routine_medical"][level]
     if overhead:
         per_animal = per_animal + dc["overhead_optional"][level]
     return per_animal * df.Quantity.clip(lower=1).to_numpy()
@@ -109,11 +110,14 @@ def one_off_cost(df: pd.DataFrame, p: np.ndarray, waited: np.ndarray, horizon: f
 
 
 def funding_goal(df: pd.DataFrame, p: np.ndarray, waited=0.0, horizon: float = 30.0,
-                 tier: str = "shelter", level: str = "central", overhead: bool = False) -> pd.DataFrame:
-    """Per-listing goal for the next `horizon` days. Columns are in RM unless named *_days."""
+                 tier: str = "shelter", level: str = "central", overhead: bool = False,
+                 carer: str | None = None) -> pd.DataFrame:
+    """Per-listing goal for the next `horizon` days. Columns are in RM unless named *_days.
+    carer "shelter" or "individual" picks that preset's food price and clinic tier."""
+    tier = PRICES["carers"][carer]["tier"] if carer else tier
     waited = np.broadcast_to(np.asarray(waited, dtype=float), (len(df),)).copy()
     stats = care_day_stats(p, waited, horizon)
-    daily = daily_cost(df, level, overhead)
+    daily = daily_cost(df, level, overhead, carer)
     one = one_off_cost(df, p, waited, horizon, tier)
     one_total = one.sum(axis=1).to_numpy()
     return pd.DataFrame({
@@ -229,6 +233,7 @@ PARITY_CASES = [  # (name, kwargs) checked by web/scripts/parity.mjs
     ("next30", dict(waited=0.0, horizon=30.0)),
     ("waited45_next30", dict(waited=45.0, horizon=30.0)),
     ("first90_private_high_overhead", dict(waited=0.0, horizon=90.0, tier="private", level="high", overhead=True)),
+    ("next30_individual", dict(waited=0.0, horizon=30.0, carer="individual")),
 ]
 
 
@@ -284,6 +289,10 @@ def main(oof_file: str = "oof_cal_vector_seg.csv") -> None:
         "tier_sensitivity_90d_total_rm": {
             tier: round(float(funding_goal(df, P, 0.0, 90.0, tier=tier).goal.sum()))
             for tier in ("shelter", "private")},
+        "carer_30d": {
+            c: {f"p{int(100 * z)}": round(float(v)) for z in (.1, .5, .9, .99)
+                for v in [funding_goal(df, P, 0.0, 30.0, carer=c).goal.quantile(z)]}
+            for c in ("shelter", "individual")},
     }
     (REPORTS / "cost_model.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps({k: v for k, v in summary.items() if k not in ("coverage_80pct_intervals",)}, indent=1)[:3000])

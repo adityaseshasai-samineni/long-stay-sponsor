@@ -139,7 +139,7 @@ export default {
 
   "goal.title": "Cost of care, next 30 days",
   "goal.range": "Likely between {lo} and {hi}, depending on when the pet is adopted.",
-  "goal.note": "Over 90 days: {g90}. Shelter prices; vet items not yet done are counted once.",
+  "goal.note": "Over 90 days: {g90}. {prices} Vet items not yet done are counted once.",
   "item.vaccination": "Vaccination",
   "item.deworming": "Deworming",
   "item.sterilisation": "Spay or neuter",

@@ -8,15 +8,16 @@ const write = (list) => { localStorage.setItem(KEY, JSON.stringify(list)); };
 
 /** In the shape of a demo_pets.json entry. */
 export const published = (modelVersion) => read().map(({ at, model, ...p }) => ({
-  ...p, mine: true, demo: { listed_days_ago: Math.max(Math.floor((Date.now() - at) / 864e5), 0), impressions: 0, ledger: [] },
+  ...p, local: true, mine: p.rescuer === "me", demo: { listed_days_ago: Math.max(Math.floor((Date.now() - at) / 864e5), 0), impressions: 0, ledger: [] },
   ...(model === modelVersion ? {} : { pred: null, need: null }),
 }));
 
 /** Add or update a listing; returns its id. Throws if the browser refuses to store it. */
-export function publish({ id, listing, pred, need, cover, model }) {
+export function publish({ id, listing, pred, need, cover, model, signatures, rescuer }) {
   const list = read();
   const old = list.find((p) => p.PetID === id);
-  const entry = { ...listing, PetID: id ?? `my-${Date.now().toString(36)}`, pred, need, cover, model, at: old?.at ?? Date.now() };
+  const entry = { ...listing, PetID: id ?? `my-${Date.now().toString(36)}`, pred, need, cover, model, signatures, rescuer,
+    verified: old?.verified ?? false, at: old?.at ?? Date.now() };
   const rest = list.filter((p) => p !== old);
   try { write([...rest, entry]); } catch { write([...rest, { ...entry, cover: null }]); } // storage full: keep the listing, drop the photo
   return entry.PetID;
@@ -28,6 +29,8 @@ export function unpublish(id) {
   write(before.filter((p) => p.PetID !== id));
   return () => write(before);
 }
+/** The (simulated) identity check passed. */
+export const verify = (id) => write(read().map((p) => (p.PetID === id ? { ...p, verified: true } : p)));
 export const isPublished = (id) => read().some((p) => p.PetID === id);
 
 /** A small JPEG of the cover photo for the feed (at most 640 px wide). */

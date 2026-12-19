@@ -23,6 +23,9 @@ Built for the Kaggle hackathon [PetFinder.my - AI Fur Good](https://www.kaggle.c
   type, scores cover photos, and suggests only changes the evidence supports. The models run in the
   browser, so nothing typed or uploaded leaves the device. A finished listing can be published to
   the sponsor feed (in the demo, on the same device only).
+- **Safeguards:** new listings are compared with earlier ones for copied photos and text, unusually
+  high costs wait for a person, gifts are held until a rescuer passes an identity check (simulated),
+  payments and reports are limited, and a review page shows the evidence.
 - **Languages:** English, Bahasa Melayu, 中文 and தமிழ். The translations were written with an AI model and
   still need a native speaker's review.
 
@@ -44,6 +47,10 @@ Monthly sponsorships, tested on the same held-out predictions: the model-sized a
 same wait for every pet gives 91–106%; billing each month's goal gives 148%
 ([results](reports/monthly_plan.json)).
 
+The copy check, tested on 14,652 cover photos: it asks a person to look at 0.7% of listings and
+finds 98–100% of copies that were shrunk, recoloured, mirrored, captioned or cropped by 10%, 89% of 20%
+crops, but only a third of 30% crops and screenshots ([results](reports/duplicates.json)).
+
 Known limits: the data is from about 2018–19 and has no dates; need is understated for people
 with a single listing; donor behaviour has only been simulated. The full analysis is in
 [notebooks/long_stay_sponsor.ipynb](notebooks/long_stay_sponsor.ipynb).
@@ -56,6 +63,7 @@ npm ci
 npm run dev          # http://localhost:5173/ and /assistant.html
 npm run build        # static site in web/dist/
 npm run i18n:check   # every language has the same strings
+npm run safeguards:check   # copy check, limits and review rules (needs the photo fixtures)
 ```
 
 Pushing to `main` deploys the site to GitHub Pages (`.github/workflows/pages.yml`).
@@ -90,6 +98,7 @@ uv run python photo_within.py                      # same-rescuer checks
 uv run python whatif_effects.py
 uv run python build_final.py vector+seg yes        # shipped stay model
 uv run python monthly_plan.py                      # monthly amounts, tested on held-out predictions
+uv run python duplicates.py                        # copied photos and text
 uv run python feed_sim.py                          # simulated donors (synthetic)
 uv run python build_demo_pets.py                   # invented demo pets
 cd ../web && npm run parity && npm run parity:photo   # browser matches Python

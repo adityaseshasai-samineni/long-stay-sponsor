@@ -135,6 +135,9 @@ def main(n: int = 120, seed: int = 7) -> None:
             "rescuer_listings": int(rng.choice([1, 1, 2, 4, 9, 20, 45])),
             "demo": {"listed_days_ago": listed, "impressions": int(rng.integers(0, 150)), "ledger": ledger},
         })
+    for i, p in enumerate(pets):
+        p["carer"] = "shelter" if p["rescuer_listings"] >= 20 else "individual"  # sets the prices used
+        p["verified"] = i % 9 != 4  # most rescuers have passed the (simulated) identity check
     OUT.write_text(json.dumps({
         "source": "Invented for this demo by ml/build_demo_pets.py. No real listing, photo or rescuer is shown.",
         "pets": pets}, ensure_ascii=False))

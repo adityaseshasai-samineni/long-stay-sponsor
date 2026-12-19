@@ -201,5 +201,19 @@
   "tier_sensitivity_90d_total_rm": {
     "shelter": 4212854,
     "private": 6186737
+  },
+  "carer_30d": {
+    "shelter": {
+      "p10": 31,
+      "p50": 130,
+      "p90": 432,
+      "p99": 1378
+    },
+    "individual": {
+      "p10": 43,
+      "p50": 213,
+      "p90": 736,
+      "p99": 2285
+    }
   }
 }

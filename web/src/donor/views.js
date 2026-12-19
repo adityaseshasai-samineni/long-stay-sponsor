@@ -5,9 +5,11 @@ import { goalItems, rm, shareBlock, waitBar, waitSummary } from "../assistant/ca
 import { activePlans, addView, changePlan, clearHistory, daysSince, filters, gifts, markSeen, nowMs, plans,
   setFilter, unread, updates } from "./store.js";
 import { remainingMedian } from "../stay/careDays.js";
-import { unpublish } from "../published.js";
+import { unpublish, verify } from "../published.js";
+import { canReport, REVIEW_GOAL } from "../safeguards/limits.js";
+import { addReview, clearReviews, decide, forget, openReviews, reportTimes, reviews } from "../safeguards/review.js";
 import { openCheckout, planFor } from "./checkout.js";
-import { adopt, skipMonth } from "./simulate.js";
+import { adopt, refund, skipMonth } from "./simulate.js";
 import { el } from "./dom.js";
 import { placeholder } from "./photo.js";
 
@@ -44,7 +46,7 @@ export function renderFeed(view, ctx, { onChange }) {
   const states = [...new Set(ctx.pets.map((p) => p.State))]
     .map((id) => ctx.stay.labels.states.find((s) => s.id === id)).filter(Boolean)
     .sort((a, b) => stateName(a).localeCompare(stateName(b), locale()));
-  const shown = ctx.pets.filter((p) => !p.adopted)
+  const shown = ctx.pets.filter((p) => !p.hidden)
     .filter((p) => f.species === "all" || String(p.Type) === f.species)
     .filter((p) => f.state === "all" || String(p.State) === f.state)
     .sort((a, b) => b.score - a.score);
@@ -146,13 +148,40 @@ function giveForm(ctx, p, onChange) {
 
 /** For a listing published on this device: where it ranks, and a way to take it down. */
 function mineNote(ctx, p, reload) {
-  const open = ctx.pets.filter((x) => !x.adopted).sort((a, b) => b.score - a.score);
+  const open = ctx.pets.filter((x) => !x.hidden).sort((a, b) => b.score - a.score);
   return el("section", { class: "mine-note" },
-    el("p", {}, el("strong", {}, t("pub.chip")), " ", t("pub.rank", { n: open.indexOf(p) + 1, total: open.length })),
+    el("p", {}, el("strong", {}, t(p.mine ? "pub.chip" : "pub.chipOther")), " ", p.hidden ? null : t("pub.rank", { n: open.indexOf(p) + 1, total: open.length })),
+    p.verified ? null : el("p", { class: "hint" }, t("pub.unverified"), " ",
+      el("button", { type: "button", class: "link", onclick: () => { verify(p.PetID); reload(); } }, t("pub.verify"))),
     el("button", { type: "button", class: "link quiet", onclick: () => {
       const plan = planFor(p.PetID);
       if (plan) changePlan(plan.id, { status: "ended" }); // no payments for a listing that is gone
-      unpublish(p.PetID); location.hash = "#/"; reload(); } }, t("pub.remove")));
+      unpublish(p.PetID); forget(p.PetID); location.hash = "#/"; reload(); } }, t("pub.remove")));
+}
+
+const REASONS = ["copied", "money", "welfare", "gone", "other"];
+/** Report a concern: a reason and an optional note, stored in the review queue. */
+function reportForm(p, onChange) {
+  const box = el("div", { class: "report" });
+  const open = el("button", { type: "button", class: "link quiet", onclick: () => {
+    if (!canReport(reportTimes())) { box.replaceChildren(el("p", { class: "note", role: "status" }, t("report.limit"))); return; }
+    const note = el("input", { id: "report-note", type: "text", maxlength: 200 });
+    const form = el("form", { onsubmit: (e) => {
+      e.preventDefault();
+      addReview({ petId: p.PetID, kind: "report", reason: form.querySelector("input:checked").value, note: note.value.trim() });
+      onChange();
+      document.querySelector(".review-note")?.scrollIntoView({ block: "center" });
+    } },
+    el("fieldset", { class: "field methods" }, el("legend", {}, t("report.title")),
+      REASONS.map((r, i) => el("label", { class: "method" }, el("input", { type: "radio", name: "reason", value: r, checked: i === 0 }), el("span", {}, t(`report.${r}`))))),
+    el("div", { class: "field" }, el("label", { for: "report-note" }, t("report.note")), note),
+    el("div", { class: "demo-buttons" }, el("button", { type: "submit", class: "btn primary" }, t("report.send")),
+      el("button", { type: "button", class: "btn", onclick: () => box.replaceChildren(open) }, t("co.cancel"))));
+    box.replaceChildren(form);
+    form.querySelector("input").focus();
+  } }, t("pet.report"));
+  box.append(open);
+  return box;
 }
 
 export function renderPet(view, ctx, id, { onChange, reload }) {
@@ -172,47 +201,47 @@ export function renderPet(view, ctx, id, { onChange, reload }) {
   ].sort((a, b) => a.days - b.days);
 
   const items = goalItems(p.goal, p);
-  const report = el("button", { type: "button", class: "link quiet",
-    onclick: (e) => { e.target.replaceWith(el("p", { class: "note", role: "status" }, t("pet.reported"))); } }, t("pet.report"));
 
   view.replaceChildren(
     el("p", { class: "back" }, el("a", { href: "#/" }, "← ", t("pet.back"))),
     el("article", { class: "pet-page" },
       el("figure", { class: "gallery" }, picture(p),
-        el("figcaption", { class: "hint" }, t(p.cover ? "pub.photo" : p.mine ? "pub.drawing" : "photo.placeholder"))),
+        el("figcaption", { class: "hint" }, t(p.cover ? "pub.photo" : p.local ? "pub.drawing" : "photo.placeholder"))),
       el("div", { class: "pet-main" },
         el("h1", {}, name),
         el("p", { class: "pet-sub" }, subline(ctx, p)),
-        p.mine ? mineNote(ctx, p, reload) : null,
+        p.local ? mineNote(ctx, p, reload) : null,
+        p.review ? el("p", { class: "review-note" }, t(`pet.${p.review}`)) : null,
         p.adopted ? el("p", { class: "adopted-note" }, capitalise(t("pet.adopted", { name: nameInSentence(p), many: many(p) }))) : null,
-        p.adopted ? null : el("section", { class: "pet-wait" },
+        p.hidden ? null : el("section", { class: "pet-wait" },
           el("h2", {}, t("wait.title")),
           el("p", { class: "wait-headline" }, w.short),
           el("p", { class: "wait-line" }, `${w.line} ${t("wait.stillWaiting", { pct: `${Math.round(100 * p.pred.pLongStay)}%` })}`.trim()),
           waitBar(p.pred.proba),
           el("p", { class: "hint" }, `${t("feed.listed", { n: p.waited })}. ${t("pet.need", { pct: p.need.percentile })}`)),
-        p.adopted ? null : el("section", { class: "pet-goal" },
+        p.hidden ? null : el("section", { class: "pet-goal" },
           el("h2", {}, many(p) ? t("goal.titleGroup", { n: p.Quantity }) : t("goal.title")),
           many(p) ? el("p", { class: "hint" }, t("goal.each", { each: rm(p.goal.goal / p.Quantity) })) : null,
           progress(p, { short: true }),
           el("table", { class: "goal-items" }, el("tbody", {},
             [...items, [t("item.care", { days: p.goal.care_days.toFixed(0), daily: "RM" + p.goal.daily_cost.toFixed(2) }), p.goal.care_cost]]
               .map(([k, v]) => el("tr", {}, el("th", {}, k), el("td", {}, rm(v)))))),
+          el("p", { class: "hint" }, t(`prices.${p.carer ?? "shelter"}`)),
           plan ? el("p", { class: "note funded-note" }, t("pet.youMonthly", { amount: rm(plan.amount) }), " ", el("a", { href: "#/sponsoring" }, t("co.seeUpdates"))) : null,
           p.share < 1 ? giveForm(ctx, p, onChange) : el("p", { class: "note funded-note" }, capitalise(t("pet.fullyFunded", { name: nameInSentence(p), many: many(p) })))),
         el("section", { class: "pet-story" },
           el("h2", {}, t("pet.fromRescuer")),
           el("p", { class: "story" }, p.Description),
-          p.mine ? null : el("p", { class: "hint" }, t("pet.rescuer", { n: p.rescuer_listings })),
-          el("p", { class: "hint" }, t("pet.verifyNote"), " ", el("a", { href: "#/how" }, t("how.link"), "."))),
+          p.local ? null : el("p", { class: "hint" }, t("pet.rescuer", { n: p.rescuer_listings })),
+          el("p", { class: "hint" }, t(p.verified ? "pet.verified" : "pet.unverified"), " ", el("a", { href: "#/how" }, t("how.link"), "."))),
         el("section", { class: "pet-ledger" },
           el("h2", {}, t("pet.ledger")),
           ledger.length
             ? el("ul", { class: "ledger" }, ledger.map((g) => el("li", { class: g.you ? "you" : "" },
                 el("span", {}, g.who), el("span", { class: "hint" }, t("pet.daysAgo", { n: g.days })), el("strong", {}, rm(g.amount)))))
             : el("p", { class: "hint" }, t("pet.ledgerEmpty"))),
-        p.adopted ? null : shareBlock({ l: p, labels: ctx.stay.labels, pred: p.pred, goal30: p.goal, name }),
-        el("p", {}, report))));
+        p.hidden ? null : shareBlock({ l: p, labels: ctx.stay.labels, pred: p.pred, goal30: p.goal, name }),
+        p.review ? null : reportForm(p, onChange))));
 }
 
 // ------------------------------------------------------------------ how it works
@@ -224,7 +253,40 @@ export function renderHow(view) {
       el("h1", {}, t("how.title")),
       el("p", { class: "lede" }, t("how.lede")),
       HOW.map((k) => el("section", { class: k === "demo" ? "how-demo" : null },
-        el("h2", {}, t(`how.${k}.h`)), el("p", {}, t(`how.${k}.p`))))));
+        el("h2", {}, t(`how.${k}.h`)), el("p", {}, t(`how.${k}.p`)),
+        k === "checks" ? el("p", {}, el("a", { href: "#/review" }, t("review.link"))) : null))));
+}
+
+// ------------------------------------------------------------------ review queue (demo: you play PetFinder.my's reviewer)
+export function renderReview(view, ctx, { onChange }) {
+  const pic = (p) => el("figure", {}, el("a", { href: `#/pet/${p.PetID}` }, picture(p)), el("figcaption", {}, petName(p)));
+  const waiting = new Map();
+  for (const r of openReviews()) if (ctx.byId.has(r.petId)) waiting.set(r.petId, [...(waiting.get(r.petId) ?? []), r]);
+  const why = (r) => {
+    const name = ctx.byId.has(r.otherId) ? nameInSentence(ctx.byId.get(r.otherId)) : t("name.removed");
+    return el("li", {}, r.kind === "report" ? t("review.report", { reason: t(`report.${r.reason}`) }) : t(`review.${r.kind}`, { name, max: rm(REVIEW_GOAL) }),
+      r.note ? el("q", {}, r.note) : null);
+  };
+  const card = ([id, rs]) => {
+    const p = ctx.byId.get(id), other = ctx.byId.get(rs.find((r) => r.otherId)?.otherId);
+    return el("li", { class: "review-card" },
+      el("div", { class: "review-pics" }, pic(p), other ? pic(other) : null),
+      el("ul", { class: "review-why" }, rs.map(why)),
+      rs.some((r) => r.kind === "text") && other ? el("div", { class: "review-texts" }, el("p", {}, p.Description), el("p", {}, other.Description)) : null,
+      el("div", { class: "demo-buttons" },
+        el("button", { type: "button", class: "btn primary", onclick: () => { decide(id, "fine"); onChange(); } }, t("review.ok")),
+        el("button", { type: "button", class: "btn", onclick: () => { refund(ctx, p); decide(id, "removed"); onChange(); } }, t("review.remove"))));
+  };
+  const done = reviews().filter((r) => r.status !== "open" && ctx.byId.has(r.petId)).reverse();
+  view.replaceChildren(
+    el("p", { class: "back" }, el("a", { href: "#/" }, "← ", t("pet.back"))),
+    el("article", { class: "spon" },
+      el("section", { class: "feed-head" }, el("h1", {}, t("review.title")), el("p", { class: "lede" }, t("review.lede"))),
+      waiting.size ? el("ul", { class: "plan-list" }, [...waiting].map(card)) : el("p", { class: "empty" }, t("review.empty")),
+      done.length ? el("section", {}, el("h2", {}, t("review.done")), el("ul", { class: "ledger" }, done.map((r) =>
+        el("li", {}, petLink(ctx, r.petId), el("span", { class: "hint" }, t(r.status === "fine" ? "review.okDone" : "review.removeDone"))))),
+        el("p", {}, el("button", { type: "button", class: "link quiet", onclick: () => { clearReviews(); onChange(); } }, t("review.reset")))) : null,
+      el("section", { class: "how-demo" }, el("h2", {}, t("review.test.h")), el("p", {}, t("review.test.p")))));
 }
 
 // ------------------------------------------------------------------ my sponsorships

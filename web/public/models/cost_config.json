@@ -82,6 +82,17 @@
     "Deworming 10 - 50"
    ]
   },
+  "pedigree_lazada": {
+   "title": "Lazada Malaysia: PEDIGREE Dry Dog Food Adult 10kg (official store listing)",
+   "url": "https://www.lazada.com.my/products/-i706346594-s24929384468.html",
+   "date": "undated listing, seen 2026-12-19; low confidence (promotional price)",
+   "quotes": [
+    "RM83.70 for 10 kg"
+   ],
+   "derived": {
+    "rm_per_kg": 8.37
+   }
+  },
   "malaysia4u_pets": {
    "title": "Malaysia4U: Malaysia Pet Ownership Guide 2026 (generic guide, low confidence)",
    "url": "https://malaysia4u.com/pets-guide",
@@ -124,6 +135,26 @@
     "save_the_strays"
    ],
    "description": "Staff, rent, water etc. = total minus food minus medication. Off by default; a shelter can opt in."
+  }
+ },
+ "carers": {
+  "description": "Who looks after the pet. A shelter buys in bulk and uses low-cost clinics; a person caring at home pays retail and private clinic prices. 'food' is RM per day for a medium dog, before food_multiplier; routine medical is the same for both.",
+  "shelter": {
+   "food": 1.41,
+   "tier": "shelter",
+   "sources": [
+    "fmt_sp_spca_2026",
+    "spca_spay"
+   ]
+  },
+  "individual": {
+   "food": 2.1,
+   "tier": "private",
+   "sources": [
+    "pedigree_lazada",
+    "doktorhaiwan_kl"
+   ],
+   "note": "ASSUMPTION: 250 g of dry food a day for a medium dog x RM8.37 per kg. Clinic prices are low confidence. Boarding is not included."
   }
  },
  "food_multiplier": {

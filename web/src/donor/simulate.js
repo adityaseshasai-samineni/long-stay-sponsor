@@ -4,6 +4,7 @@
 // are today. Adoptions are drawn at the model's predicted rate, with a fixed draw per pet
 // and month, so the same steps always give the same story.
 import { survival } from "../stay/careDays.js";
+import { reviewState } from "../safeguards/review.js";
 import * as store from "./store.js";
 
 const STEP = 30;
@@ -27,7 +28,7 @@ export function adoptionChance(proba, waited, days = STEP) {
 /** The next pet for a moved sponsorship: most in need in the same state, else anywhere. */
 export function nextPet(ctx, from) {
   const taken = new Set(store.activePlans().map((p) => p.petId));
-  const open = ctx.pets.filter((p) => p.PetID !== from.PetID && !p.adopted && store.petState(p.PetID)?.adopted == null && !p.mine && p.share < 1 && !taken.has(p.PetID))
+  const open = ctx.pets.filter((p) => p.PetID !== from.PetID && !p.adopted && store.petState(p.PetID)?.adopted == null && !p.local && !p.review && p.share < 1 && !taken.has(p.PetID))
     .sort((a, b) => b.score - a.score);
   return open.find((p) => p.State === from.State) ?? open[0] ?? null;
 }
@@ -61,10 +62,18 @@ export function adopt(ctx, pet, day = store.clock(), left = pet.raised) {
   }
 }
 
+/** A reviewer removed the listing: end its sponsorships and return what wasn't used. */
+export function refund(ctx, pet) {
+  const mine = store.giftsFor(pet.PetID).reduce((a, g) => a + g.amount, 0), day = store.clock();
+  for (const plan of store.activePlans().filter((p) => p.petId === pet.PetID)) store.changePlan(plan.id, { status: "ended" });
+  if (mine) store.addUpdate({ kind: "refunded", petId: pet.PetID, day, amount: Math.min(mine, pet.raised) });
+}
+
 function collect(until) {
   for (const plan of store.activePlans()) {
     while (plan.next <= until) {
       const { next: day, amount, petId, who, method } = plan;
+      if (reviewState(petId)) { store.changePlan(plan.id, { next: day + STEP }); continue; } // no charge while a listing is being checked
       store.addGift({ petId, amount, who, method, planId: plan.id }, day);
       store.addUpdate({ kind: "paid", petId, day, amount });
       store.changePlan(plan.id, { next: day + STEP });
@@ -75,11 +84,17 @@ function collect(until) {
 /** Jump 30 days ahead. `refresh` recomputes ctx.pets after state changes. */
 export function skipMonth(ctx, refresh) {
   const start = store.clock(), end = start + STEP;
-  const pets = store.followed().map((id) => ctx.byId.get(id)).filter((p) => p && !p.adopted);
+  const pets = store.followed().map((id) => ctx.byId.get(id)).filter((p) => p && !p.adopted && !p.review);
+  // While a listing is being checked nothing is paid out, so all its money stays set aside.
+  for (const id of store.followed()) { const p = ctx.byId.get(id); if (p?.review && !p.adopted) store.setPot(id, p.raised); }
   const gone = [];
   for (const p of pets) {
     // Vet items are paid on a receipt as soon as the money set aside covers them, most urgent
     // first; then food and routine care. What is left stays set aside for this pet.
+    if (!p.verified) { // the demo lets the rescuer pass the identity check; until then the money was held
+      store.markVerified(p.PetID);
+      store.addUpdate({ kind: "released", petId: p.PetID, day: start + 5 });
+    }
     let pot = p.raised;
     const items = p.goal.one_off_items;
     for (const [item, ok] of [["injury_treatment", true], ["vaccination", true], ["deworming", true], ["sterilisation", p.Age >= 6]]) {

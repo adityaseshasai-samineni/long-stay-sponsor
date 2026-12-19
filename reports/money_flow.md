@@ -28,7 +28,9 @@ Donor ──pays──▶ PetFinder.my (merchant of record)
 | Who holds the money | PetFinder.my, via a licensed gateway | Rescuers shouldn't handle card data; donors fear paying strangers' personal accounts (reports/kyc_malaysia.md) |
 | Who can be paid | Rescuers and shelters that pass the gateway's e-KYC, with a bank account in their own or their shelter's name, plus a PetFinder.my account history check | Most PetFinder.my listings come from individual rescuers, so "registered charities only" would exclude most pets |
 | What is paid, when | Food and routine care monthly; vet items on an uploaded clinic receipt | Ties payouts to the itemised goal; limits the loss from a fake listing to one month of food |
-| Goal size | Capped by the cost model | Nobody can inflate an ask |
+| Goal size | Set by the cost model, with shelter or individual-rescuer prices; above RM2,000 for 30 days a person checks first | A rescuer can't type in an amount. Claiming extra pets or injuries below that limit is still possible, so vet items are paid on receipts |
+| Before the identity check | Gifts are held, and returned if the rescuer hasn't passed within 30 days | A fake rescuer never receives money |
+| While a listing is being checked | No payouts and no monthly charges; if it is removed, unused money goes back to the sponsors | One report can't hide a pet, but money can't leave either |
 | Surplus after adoption | Same rescuer's longest-waiting pet, else the highest-need pet in the state; the donor is told | Keeps money where the donor meant it to go |
 | Monthly sponsorships | One consent, then a payment every 30 days until adoption, through [DuitNow AutoDebit](https://docs.developer.paynet.my/docs/duitNow-AutoDebit/introduction/overview) (bank or e-wallet) or a card. Plain FPX stays for single gifts | [FPX needs the payer's approval each time](https://docs.stripe.com/payments/fpx) |
 | Size of the monthly amount | Expected 90-day cost ÷ expected number of payments, from the stay model; donors can give a share of it | On held-out predictions it collects 99.9% of the cost ([monthly_plan.json](monthly_plan.json)) |

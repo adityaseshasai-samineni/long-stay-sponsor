@@ -137,7 +137,7 @@ export default {
 
   "goal.title": "Kos penjagaan, 30 hari akan datang",
   "goal.range": "Mungkin antara {lo} dan {hi}, bergantung pada bila haiwan ini diambil.",
-  "goal.note": "Untuk 90 hari: {g90}. Harga pusat perlindungan; rawatan veterinar yang belum dibuat dikira sekali sahaja.",
+  "goal.note": "Untuk 90 hari: {g90}. {prices} Rawatan veterinar yang belum dibuat dikira sekali sahaja.",
   "item.vaccination": "Vaksinasi",
   "item.deworming": "Ubat cacing",
   "item.sterilisation": "Pemandulan",

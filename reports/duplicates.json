@@ -1,0 +1,91 @@
+{
+ "rule": {
+  "fingerprint_max_bits_of_256": 40,
+  "lookalike_min_cosine": 0.9,
+  "text_min_jaccard": 0.6
+ },
+ "real_repeats": {
+  "photos": 58311,
+  "identical_files_in_2plus_listings": 801,
+  "of_those_between_rescuers": 111
+ },
+ "covers_flagged_between_rescuers": {
+  "covers": 14652,
+  "fingerprint": 99,
+  "lookalike_only": 10,
+  "share": 0.0074,
+  "share_in_each_half_of_rescuers": [
+   0.0078,
+   0.0071
+  ]
+ },
+ "manual_check": {
+  "reviewed": "2026-12-19, by eye, on this computer",
+  "fingerprint_pairs_between_rescuers": 50,
+  "fingerprint_pairs_viewed": 24,
+  "fingerprint_same_photo": 24,
+  "fingerprint_note": "the 24 least alike of the 50 pairs",
+  "lookalike_pairs_viewed": 5,
+  "lookalike_same_pet": 5,
+  "lookalike_note": "all pairs at cosine 0.90+ that the fingerprint missed; between 0.885 and 0.90 real and false matches mix"
+ },
+ "edited_copies_found": {
+  "copies_of_each_edit": 1200,
+  "half size, strong compression": {
+   "fingerprint": 1.0,
+   "lookalike": 0.623,
+   "either": 1.0
+  },
+  "brighter and more colourful": {
+   "fingerprint": 0.994,
+   "lookalike": 0.99,
+   "either": 0.999
+  },
+  "mirrored": {
+   "fingerprint": 1.0,
+   "lookalike": 1.0,
+   "either": 1.0
+  },
+  "caption bar over the bottom": {
+   "fingerprint": 0.999,
+   "lookalike": 0.994,
+   "either": 1.0
+  },
+  "cropped 5%": {
+   "fingerprint": 0.319,
+   "lookalike": 0.998,
+   "either": 0.999
+  },
+  "cropped 10%": {
+   "fingerprint": 0.015,
+   "lookalike": 0.996,
+   "either": 0.996
+  },
+  "cropped 20%": {
+   "fingerprint": 0.001,
+   "lookalike": 0.889,
+   "either": 0.889
+  },
+  "cropped 30%": {
+   "fingerprint": 0.0,
+   "lookalike": 0.321,
+   "either": 0.321
+  },
+  "cropped 10% and mirrored": {
+   "fingerprint": 0.015,
+   "lookalike": 0.985,
+   "either": 0.985
+  },
+  "screenshot with black borders": {
+   "fingerprint": 0.002,
+   "lookalike": 0.319,
+   "either": 0.32
+  }
+ },
+ "text": {
+  "listings_compared": 11529,
+  "pairs_same_rescuer": 8023,
+  "pairs_different_rescuers": 398,
+  "listings_flagged_between_rescuers": 148
+ }
+}

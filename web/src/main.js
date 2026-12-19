@@ -9,7 +9,11 @@ import { listingHelps } from "./assistant/whatif.js";
 import { createSheet } from "./ui/sheet.js";
 import { LOCALES, locale, onLocaleChange, setLocale, t, translateStatic } from "./i18n/index.js";
 import { stateName } from "./i18n/names.js";
-import { isPublished, publish, thumbnail } from "./published.js";
+import { isPublished, publish, published, thumbnail } from "./published.js";
+import { nameInSentence } from "./i18n/names.js";
+import { findCopy } from "./safeguards/copies.js";
+import { REVIEW_GOAL } from "./safeguards/limits.js";
+import { addReview, forget, reviewState } from "./safeguards/review.js";
 
 const form = document.getElementById("listing");
 const card = document.getElementById("card");
@@ -268,20 +272,54 @@ function schedule() {
 }
 
 // ------------------------------------------------------------------ publish to the donor feed
-const live = { id: null, snapshot: null, failed: false };
-function publishState(snapshot, onPublish) {
-  const on = live.id && isPublished(live.id);
-  return { status: !on ? "new" : live.snapshot === snapshot ? "live" : "changed",
-    href: `${import.meta.env.BASE_URL}#/pet/${live.id}`, onPublish, failed: live.failed };
+// Before a listing goes live it is compared with earlier ones (safeguards/copies.js).
+//   the same rescuer's photo   -> ask: same pet (update, the wait carries on) or another pet?
+//   another rescuer's photo or text, or an unusually high cost -> a person looks first
+const live = { id: null, snapshot: null, status: null, match: null, asOther: false };
+const demoPets = () => (demoPets.list ??= fetch(import.meta.env.BASE_URL + "data/demo_pets.json").then((r) => r.json()).then((d) => d.pets));
+// Listings that are held or removed don't count: a copier's listing must not block the pet's real rescuer.
+const earlier = async () => [...published().filter((p) => !["held", "removed"].includes(reviewState(p.PetID))), ...(await demoPets().catch(() => [])).map((p) => ({ ...p, rescuer: p.PetID }))];
+
+function publishState(snapshot, data) {
+  const on = live.id && isPublished(live.id), state = on ? reviewState(live.id) : null;
+  let status = live.status ?? "new";
+  if (!["checking", "repost", "failed"].includes(status)) {
+    status = !on || state === "removed" ? "new" : state === "held" ? "held" : live.snapshot === snapshot ? "live" : "changed";
+  }
+  if (status === "repost" && live.snapshot !== snapshot) status = live.status = "new"; // edited since we asked
+  const run = (opts) => () => publishListing(data, snapshot, opts);
+  return {
+    status, href: `${import.meta.env.BASE_URL}#/${status === "held" ? "review" : `pet/${live.id}`}`,
+    name: live.match ? nameInSentence(live.match.pet) : "", reason: live.match?.kind ?? "goal", max: rm(REVIEW_GOAL), edited: live.snapshot !== snapshot,
+    canActAsOther: published().length > 0, asOther: live.asOther,
+    verified: published().find((p) => p.PetID === live.id)?.verified ?? false,
+    on: { publish: run({}), samePet: run({ replace: live.match?.pet.PetID }), otherPet: run({ newPet: true }),
+      asOther: (v) => { live.asOther = v; live.status = null; live.id = null; schedule(); } },
+  };
 }
-async function publishListing({ l, pred, need, cover, snapshot }) {
+
+async function publishListing({ l, pred, need, goal, cover, photos }, snapshot, { replace = null, newPet = false }) {
+  Object.assign(live, { status: "checking", snapshot });
+  schedule();
   try {
-    live.id = publish({ id: live.id, listing: l, pred, need, model: state.stay.meta.version,
-      cover: cover ? await thumbnail(cover.file) : null });
-    Object.assign(live, { snapshot, failed: false });
+    const rescuer = live.asOther ? "other" : "me";
+    const listing = { ...l, rescuer, signatures: photos.map((p) => p.signature) };
+    const id = replace ?? live.id;
+    const match = findCopy(listing, (await earlier()).filter((p) => p.PetID !== id));
+    if (match?.sameRescuer && !newPet && !replace) {
+      Object.assign(live, { status: "repost", match });
+    } else {
+      const copied = match && !match.sameRescuer ? match : null;
+      live.id = publish({ id, listing: l, pred, need, rescuer, signatures: listing.signatures, model: state.stay.meta.version,
+        cover: cover ? await thumbnail(cover.file) : null });
+      forget(live.id); // a new version is checked afresh
+      if (copied) addReview({ petId: live.id, kind: copied.kind, otherId: copied.pet.PetID });
+      else if (goal > REVIEW_GOAL) addReview({ petId: live.id, kind: "goal" });
+      Object.assign(live, { status: null, match: copied });
+    }
   } catch (err) {
     console.error(err);
-    live.failed = true;
+    live.status = "failed";
   }
   schedule();
   // The card is rebuilt, so put keyboard focus on what replaced the button.
@@ -309,7 +347,7 @@ async function render() {
   const best = bestPhoto();
   renderCard(card, {
     listing: l, labels: state.labels, pred, need, goal30, goal90, helps,
-    publish: publishState(snapshot, () => publishListing({ l, pred, need, cover, snapshot })),
+    publish: publishState(snapshot, { l, pred, need, goal: goal30.goal, cover, photos: state.photos.filter((p) => p.signature) }),
     cover, best: best && best !== cover && best.appeal - (cover?.appeal ?? 0) >= 5 ? best : null,
   });
   const w = waitSummary(pred);

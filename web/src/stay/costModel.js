@@ -32,11 +32,12 @@ export function careDayStats(p, waited, horizon) {
   return { mean, sd, p10: quantile(0.1), p90: quantile(0.9) };
 }
 
-export function dailyCost(listing, config, level = "central", overhead = false) {
+export function dailyCost(listing, config, level = "central", overhead = false, carer = null) {
   const dc = config.daily_care;
   const species = listing.Type === 2 ? "cat" : "dog";
   const size = String(Math.min(Math.max(listing.MaturitySize, 1), 4));
-  let perAnimal = dc.food[level] * config.food_multiplier[species][size] + dc.routine_medical[level];
+  const food = carer ? config.carers[carer].food : dc.food[level];
+  let perAnimal = food * config.food_multiplier[species][size] + dc.routine_medical[level];
   if (overhead) perAnimal += dc.overhead_optional[level];
   return perAnimal * Math.max(listing.Quantity, 1);
 }
@@ -59,10 +60,14 @@ export function oneOffCost(listing, p, waited, horizon, config, tier = "shelter"
   return items;
 }
 
-/** Goal for the next `horizon` days for a pet listed `waited` days ago. RM unless *_days. */
-export function fundingGoal(listing, p, { waited = 0, horizon = 30, tier = "shelter", level = "central", overhead = false } = {}, config) {
+/**
+ * Goal for the next `horizon` days for a pet listed `waited` days ago. RM unless *_days.
+ * listing.carer ("shelter" or "individual") picks that preset's food price and clinic tier.
+ */
+export function fundingGoal(listing, p, { waited = 0, horizon = 30, tier = "shelter", level = "central", overhead = false, carer = listing.carer ?? null } = {}, config) {
+  if (carer) tier = config.carers[carer].tier;
   const st = careDayStats(p, waited, horizon);
-  const daily = dailyCost(listing, config, level, overhead);
+  const daily = dailyCost(listing, config, level, overhead, carer);
   const items = oneOffCost(listing, p, waited, horizon, config, tier);
   const oneOff = Object.values(items).reduce((a, b) => a + b, 0);
   return {

@@ -85,6 +85,7 @@ const settings = {
   next30: { waited: 0, horizon: 30 },
   waited45_next30: { waited: 45, horizon: 30 },
   first90_private_high_overhead: { waited: 0, horizon: 90, tier: "private", level: "high", overhead: true },
+  next30_individual: { waited: 0, horizon: 30, carer: "individual" },
 };
 for (const [name, opts] of Object.entries(settings)) {
   let worst = 0;

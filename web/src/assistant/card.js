@@ -55,7 +55,7 @@ function goalBlock(goal30, goal90, l) {
     h("p", "goal-range", t("goal.range", { lo: rm(goal30.goal_p10), hi: rm(goal30.goal_p90) })),
     h("table", "goal-items",
       h("tbody", null, rows.map(([k, v]) => h("tr", null, h("th", null, k), h("td", null, rm(v)))))),
-    h("p", "goal-note", t("goal.note", { g90: rm(goal90.goal) })));
+    h("p", "goal-note", t("goal.note", { g90: rm(goal90.goal), prices: t(`prices.${l.carer ?? "shelter"}`) })));
 }
 
 /** WhatsApp is how Malaysian rescuers raise vet money (reports/kyc_malaysia.md). The link
@@ -80,17 +80,24 @@ export function renderChooseSpecies(root) {
     h("section", null, h("p", "note", t("card.chooseSpeciesNote"))));
 }
 
-/** Publish the listing to the donor side of the demo (src/published.js). */
-function publishBlock({ status, href, onPublish, failed }) {
-  const button = h("button", status === "live" ? "link" : "publish-button", t(status === "new" ? "pub.button" : "pub.update"));
-  Object.assign(button, { type: "button", onclick: onPublish });
-  const link = h("a", "publish-link", t("pub.view"));
-  link.href = href ?? "#";
-  return h("div", "publish",
-    status === "new" ? button : h("p", "publish-live", t("pub.live"), " ", link),
-    status === "changed" ? button : null,
-    failed ? h("p", "error", t("pub.failed")) : null,
-    h("p", "note", t("pub.note")));
+/** Publish the listing to the donor side of the demo, and say what the checks found (main.js). */
+function publishBlock({ status, edited, name, href, reason, max, canActAsOther, asOther, verified, on }) {
+  const button = (key, action, cls = "publish-button") => Object.assign(h("button", cls, t(key)), { type: "button", onclick: action });
+  const link = (key, url) => Object.assign(h("a", "publish-link", t(key)), { href: url });
+  const body = {
+    new: () => [button("pub.button", on.publish), h("p", "note", t("pub.note"))],
+    checking: () => [h("p", "publish-live", t("pub.checking"))],
+    live: () => [h("p", "publish-live", t("pub.live"), " ", link("pub.view", href)), h("p", "note", t("pub.note"))],
+    changed: () => [h("p", "publish-live", t("pub.live"), " ", link("pub.view", href)), button("pub.update", on.publish)],
+    repost: () => [h("p", "publish-ask", t("pub.repost", { name })), button("pub.samePet", on.samePet), h("p", "note", t("pub.samePetNote")),
+      button("pub.otherPet", on.otherPet, "link")],
+    held: () => [h("p", "publish-ask", t(`pub.held.${reason}`, { name, max })), link("pub.seeReview", href), edited ? button("pub.update", on.publish) : null],
+    failed: () => [button("pub.button", on.publish), h("p", "error", t("pub.failed"))],
+  }[status]();
+  const other = Object.assign(h("input"), { type: "checkbox", checked: asOther, onchange: (e) => on.asOther(e.target.checked) });
+  return h("div", "publish", ...body,
+    (status === "live" || status === "changed") && !verified ? h("p", "note", t("pub.unverified")) : null,
+    canActAsOther && status !== "checking" ? h("label", "publish-other", other, h("span", null, t("pub.asOther"))) : null);
 }
 
 export function renderCard(root, { listing: l, labels, pred, need, goal30, goal90, helps, cover, best, publish }) {

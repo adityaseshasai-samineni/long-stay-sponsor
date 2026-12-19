@@ -297,3 +297,7 @@ textarea { resize: vertical; line-height: 1.5; }
 }
 .publish-button:active { transform: scale(0.97); }
 .publish-link { font-weight: 600; color: var(--action); }
+.publish-ask { font-weight: 600; line-height: 1.4; }
+.publish .link { text-align: left; }
+.publish-other { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--t-sm); color: var(--ink-2); cursor: pointer; }
+.publish-other input { width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; accent-color: var(--action); }

@@ -7,7 +7,8 @@ import { dateShort, t } from "../i18n/index.js";
 import { nameInSentence } from "../i18n/names.js";
 import { rm } from "../assistant/card.js";
 import { PERIOD } from "../stay/monthlyPlan.js";
-import { activePlans, addGift, addPlan, addUpdate, changePlan, clock, nowMs } from "./store.js";
+import { activePlans, addGift, addPlan, addUpdate, changePlan, clock, notePayment, nowMs, payments } from "./store.js";
+import { PAY_LIMITS, paymentLimit } from "../safeguards/limits.js";
 import { el } from "./dom.js";
 
 const dialog = document.getElementById("checkout");
@@ -33,6 +34,14 @@ export function openCheckout(ctx, pet, amount, onDone, { monthly = false } = {})
     e.preventDefault();
     const v = Math.round(Number(amountIn.value));
     if (!(v >= 5 && v <= 5000)) { err.textContent = t("co.invalid"); amountIn.focus(); return; }
+    const stop = paymentLimit(payments(), v);
+    if (stop) {
+      err.textContent = stop.reason === "burst" ? t("co.limitBurst", { n: PAY_LIMITS.burst, m: stop.minutes })
+        : t("co.limitDay", { n: PAY_LIMITS.perDay, amount: rm(PAY_LIMITS.rmPerDay) });
+      err.scrollIntoView({ block: "center" });
+      return;
+    }
+    notePayment(v);
     const picked = (n) => form.querySelector(`input[name=${n}]:checked`).value;
     const gift = { petId: pet.PetID, amount: v, method: picked("method"), who: who.value.trim() };
     if (monthly) {
@@ -48,6 +57,7 @@ export function openCheckout(ctx, pet, amount, onDone, { monthly = false } = {})
   el("p", { class: "sandbox" }, t("co.sandbox")),
   el("div", { class: "field" }, el("label", { for: "co-amount" }, t(monthly ? "co.amountMonthly" : "co.amount")), amountIn, err,
     monthly ? el("p", { class: "hint" }, t("co.schedule")) : null),
+  pet.verified ? null : el("p", { class: "note" }, t("pet.unverified")),
   monthly ? choices("adopt", t("co.onAdopt"), [["move", t("co.move"), t("co.moveHint")], ["stop", t("co.stop")]]) : null,
   choices("method", t("co.method"), METHODS[monthly ? "monthly" : "once"].map((m) => [m, t(`co.${m}`)])),
   el("div", { class: "field" }, el("label", { for: "co-who" }, t("co.name")), who),

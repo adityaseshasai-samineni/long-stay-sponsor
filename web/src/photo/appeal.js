@@ -1,6 +1,7 @@
 // Photo appeal: backbone embedding (ONNX) -> ridge head -> predicted Pawpularity (0-100),
 // plus image statistics for photo tips. Model files come from ml/build_photo.py.
 import { imageStats, squash, toInput } from "./preprocess.js";
+import { signature } from "./signature.js";
 
 /** Score one squashed image. Returns { appeal, embedding }. */
 export async function appealFromImage(ort, session, head, img) {
@@ -21,8 +22,8 @@ export async function appealFromImage(ort, session, head, img) {
 export async function scorePixels(ort, session, head, pixels, width, height, channels = 4) {
   const img = squash(pixels, width, height, channels);
   const stats = imageStats(img, width, height);
-  const { appeal } = await appealFromImage(ort, session, head, img);
-  return { appeal, stats };
+  const { appeal, embedding } = await appealFromImage(ort, session, head, img);
+  return { appeal, stats, signature: signature(img, embedding) };
 }
 
 /** Browser only: decode a File/Blob (EXIF orientation applied) to RGBA pixels. */

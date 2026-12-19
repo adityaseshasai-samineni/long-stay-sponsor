@@ -10,8 +10,9 @@ import { survival } from "../stay/careDays.js";
 import { LOCALES, locale, onLocaleChange, setLocale, setTitleKey, t, translateStatic } from "../i18n/index.js";
 import { monthlyPlan } from "../stay/monthlyPlan.js";
 import { published } from "../published.js";
+import { reviews, reviewState } from "../safeguards/review.js";
 import { clock, daysSince, giftsFor, petState, unread, views } from "./store.js";
-import { renderFeed, renderHow, renderPet, renderSponsoring, renderMessage } from "./views.js";
+import { renderFeed, renderHow, renderPet, renderReview, renderSponsoring, renderMessage } from "./views.js";
 import { el } from "./dom.js";
 
 const view = document.getElementById("view");
@@ -41,15 +42,19 @@ function buildLanguageSwitcher() {
 // left alone: within the same rescuer, vaccination and deworming show no effect on the wait.
 const DONE = { vaccination: { Vaccinated: 1 }, deworming: { Dewormed: 1 }, sterilisation: { Sterilized: 1 }, injury_treatment: { Health: 1 } };
 
+const hidden = (review) => review === "held" || review === "removed";
+
 /** Goal, monthly plan, funding and feed score for every pet (cheap: predictions are computed once). */
 export function enrich() {
+  const queue = reviews();
   ctx.pets = ctx.catalog.map((raw, i) => {
     const pred = ctx.preds[i], need = ctx.needs[i];
     const st = petState(raw.PetID);
     const adopted = st?.adopted != null;
     // Only pets this donor follows move with the demo clock; the rest stay as they are today.
     const aged = st ? Math.max((adopted ? st.adopted : clock()) - st.since, 0) : 0;
-    const p = Object.assign({ ...raw }, ...(st?.done ?? []).map((k) => DONE[k]));
+    const review = reviewState(raw.PetID, queue); // null, reported, held or removed
+    const p = Object.assign({ ...raw }, st?.verified ? { verified: true } : {}, ...(st?.done ?? []).map((k) => DONE[k]));
     const waited = p.demo.listed_days_ago + aged;
     const goal = fundingGoal(p, pred.proba, { horizon: MONTH, waited }, ctx.stay.cost);
     const plan = monthlyPlan(p, pred.proba, waited, ctx.stay.cost);
@@ -61,8 +66,8 @@ export function enrich() {
     // Need now = P(still waiting at day 100 | waited so far), on the standard presentation.
     const needNow = Math.min(need.proba[4] / Math.max(survival(need.proba, waited), 1e-9), 1);
     const seen = p.demo.impressions + views(p.PetID);
-    const score = share >= 1 || adopted ? -1 : needNow * (1 - share) / (1 + seen / ROTATION);
-    return { ...p, pred, need, goal, plan, waited, ledger, raised, share, needNow, score, mine: p.mine ?? false, gifts: mine, adopted };
+    const score = share >= 1 || adopted || hidden(review) ? -1 : needNow * (1 - share) / (1 + seen / ROTATION);
+    return { ...p, pred, need, goal, plan, waited, ledger, raised, share, needNow, score, mine: p.mine ?? false, gifts: mine, adopted, review, hidden: adopted || hidden(review) };
   });
   ctx.byId = new Map(ctx.pets.map((p) => [p.PetID, p]));
 }
@@ -94,6 +99,7 @@ function route() {
   if (m) renderPet(view, ctx, m[1], actions);
   else if (hash.startsWith("#/sponsoring")) renderSponsoring(view, ctx, actions);
   else if (hash.startsWith("#/how")) renderHow(view);
+  else if (hash.startsWith("#/review")) renderReview(view, ctx, actions);
   else renderFeed(view, ctx, actions);
   badge();
 }
