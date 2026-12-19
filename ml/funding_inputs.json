@@ -1,0 +1,46 @@
+{
+  "currency": "MYR",
+  "checked": "2026-12-19",
+  "funds": {
+    "share_who_give": {"low": 0.003, "central": 0.008, "high": 0.016,
+      "source": "mr_2026", "basis": "High = the average for nonprofit websites (1.6% of all visitors). Central = half of it, low = about a fifth: ASSUMPTION, because PetFinder.my visitors come to adopt, not to donate, and the benchmark is mostly US charities."},
+    "gift_rm": {"low": 20, "central": 35, "high": 60,
+      "source": "fmt_giving_2026", "basis": "ASSUMPTION around the app's first amount (RM30). Malaysians' median giving is reported at RM200-500, but the article doesn't say whether that is per gift or per year."},
+    "share_monthly": {"low": 0.05, "central": 0.10, "high": 0.20,
+      "source": "mr_2026_secondary", "basis": "Share of givers who choose monthly. Reported opt-in is 'single digits to low double digits' (secondary source). High = ASSUMPTION that the app's monthly-first design works."},
+    "payments_first_year": {"low": 4, "central": 9, "high": 11,
+      "source": "zeffy_2024", "basis": "Payments a monthly sponsor makes in the first year. Central = 9, Zeffy's average for animal welfare and political groups together. RKD reports 76.7% of animal-care monthly donors are retained from year to year. Low and high are ASSUMPTIONS."}
+  },
+  "fees": {
+    "note": "Billplz Basic plan, no annual fee. The column order on the page was inferred. Others differ: HitPay FPX RM2.50 and DuitNow QR 1.2%; Curlec FPX 1.5% (at least RM1); Stripe FPX 3% + RM1; toyyibPay FPX RM0 for registered non-profits.",
+    "duitnow": {"pct": 0.015, "fixed": 0.0, "source": "billplz"},
+    "tng": {"pct": 0.015, "fixed": 0.0, "source": "billplz"},
+    "fpx": {"pct": 0.0, "fixed": 1.25, "source": "billplz"},
+    "card": {"pct": 0.018, "fixed": 0.0, "source": "billplz"},
+    "autodebit": {"pct": 0.023, "fixed": 1.25, "source": "billplz"},
+    "one_off_mix": {"duitnow": 0.45, "tng": 0.15, "fpx": 0.30, "card": 0.10, "basis": "ASSUMPTION, following the payment habits in reports/kyc_malaysia.md"}
+  },
+  "hosting": {
+    "static_pages": {"rm": 0, "source": "cloudflare_pages", "basis": "Requests to static assets are free and unlimited, on free and paid plans."},
+    "server_usd_month": 5, "server_source": "cloudflare_workers",
+    "server_basis": "One small server for the ledger, limits and review queue: 10 million requests a month included.",
+    "usd_to_myr": 4.19, "fx_source": "currency_wiki",
+    "page_kb": {"sponsor_pages": 84, "listing_assistant": 5035, "photo_model_if_used": 2168}
+  },
+  "review": {"share_of_new_listings": 0.02, "minutes_each": 5, "basis": "Share: at most 2 in 100 (reports/duplicates.json). Minutes: ASSUMPTION."},
+  "sources": {
+    "mr_2026": {"title": "M+R Benchmarks 2026, Website Performance", "url": "https://mrbenchmarks.com/website-performance", "quote": "Nonprofits received donations from 1.6% of all website visitors"},
+    "mr_2026_secondary": {"title": "BetterWorld: 2026 fundraising benchmarks (secondary; primary figure not found)", "url": "https://betterworld.org/blog/fundraising-ideas/2026-fundraising-benchmarks-what-the-data-says-about-donor-behavior-and-growth/"},
+    "fmt_giving_2026": {"title": "Free Malaysia Today, 1 Apr 2026: M'sians donate RM200-RM500 for charity, study shows", "url": "https://www.freemalaysiatoday.com/category/leisure/2026/04/01/msians-donate-rm200-rm500-for-charity-study-shows"},
+    "zeffy_2024": {"title": "Zeffy: Recurring donor benchmarks (data to Sept 2024)", "url": "https://www.zeffy.com/en-gb/research/recurring-donor-benchmarks"},
+    "rkd_2025": {"title": "RKD Group: sustainer impact on retention (2024-2025 Q1)", "url": "https://blog.rkdgroup.com/sustainer-impact-on-retention-rates"},
+    "billplz": {"title": "Billplz pricing", "url": "https://main.billplz.com/pricing"},
+    "hitpay": {"title": "HitPay Malaysia pricing", "url": "https://hitpayapp.com/my/pricing"},
+    "curlec": {"title": "Curlec pricing", "url": "https://curlec.com/pricing/"},
+    "stripe": {"title": "Stripe Malaysia, local payment methods", "url": "https://stripe.com/en-my/pricing/local-payment-methods"},
+    "toyyibpay": {"title": "toyyibPay pricing plans", "url": "https://www.toyyibpay.com/pricing-plans/"},
+    "cloudflare_pages": {"title": "Cloudflare Pages Functions pricing", "url": "https://developers.cloudflare.com/pages/functions/pricing/"},
+    "cloudflare_workers": {"title": "Cloudflare Workers pricing", "url": "https://developers.cloudflare.com/workers/platform/pricing/"},
+    "currency_wiki": {"title": "Currency.Wiki, 17 Dec 2026: USD 1 = MYR 4.1883", "url": "https://currency.wiki/id/usd-myr"}
+  }
+}

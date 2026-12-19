@@ -1,0 +1,122 @@
+{
+ "per": "1,000 visitors to the sponsor pages; monthly sponsors counted for their first year",
+ "inputs": {
+  "low": {
+   "share_who_give": 0.003,
+   "gift_rm": 20,
+   "share_monthly": 0.05,
+   "payments_first_year": 4
+  },
+  "central": {
+   "share_who_give": 0.008,
+   "gift_rm": 35,
+   "share_monthly": 0.1,
+   "payments_first_year": 9
+  },
+  "high": {
+   "share_who_give": 0.016,
+   "gift_rm": 60,
+   "share_monthly": 0.2,
+   "payments_first_year": 11
+  }
+ },
+ "funds": {
+  "low": {
+   "givers": 3.0,
+   "raised_rm": 69.0,
+   "from_monthly_share": 0.174,
+   "payment_fees_rm": 2.7,
+   "fees_share": 0.0393
+  },
+  "central": {
+   "givers": 8.0,
+   "raised_rm": 504.0,
+   "from_monthly_share": 0.5,
+   "payment_fees_rm": 20.2,
+   "fees_share": 0.0401
+  },
+  "high": {
+   "givers": 16.0,
+   "raised_rm": 2880.0,
+   "from_monthly_share": 0.733,
+   "payment_fees_rm": 105.7,
+   "fees_share": 0.0367
+  }
+ },
+ "one_input_at_a_time_raised_rm": {
+  "share_who_give": {
+   "low": 189.0,
+   "high": 1008.0
+  },
+  "gift_rm": {
+   "low": 288.0,
+   "high": 864.0
+  },
+  "share_monthly": {
+   "low": 392.0,
+   "high": 728.0
+  },
+  "payments_first_year": {
+   "low": 364.0,
+   "high": 560.0
+  }
+ },
+ "hosting_rm_per_1000_visitors": {
+  "1,000 visitors a month": 20.95,
+  "10,000 visitors a month": 2.1,
+  "100,000 visitors a month": 0.21
+ },
+ "server_rm_per_month": 20.95,
+ "visitors_a_month_that_pay_for_the_server": {
+  "low": 316,
+  "central": 43,
+  "high": 8
+ },
+ "hosting_share_of_funds_at_10000_visitors": {
+  "low": 0.0304,
+  "central": 0.0042,
+  "high": 0.0007
+ },
+ "care_rm_per_pet_day": {
+  "shelter": 1.49,
+  "individual": 2.04
+ },
+ "pet_days_of_food_and_care_per_1000_visitors": {
+  "low": {
+   "shelter": 44,
+   "individual": 32
+  },
+  "central": {
+   "shelter": 325,
+   "individual": 237
+  },
+  "high": {
+   "shelter": 1862,
+   "individual": 1360
+  }
+ },
+ "fee_on_a_gift_rm": {
+  "RM30": {
+   "duitnow": 0.45,
+   "tng": 0.45,
+   "fpx": 1.25,
+   "card": 0.54,
+   "autodebit": 1.94
+  },
+  "RM50": {
+   "duitnow": 0.75,
+   "tng": 0.75,
+   "fpx": 1.25,
+   "card": 0.9,
+   "autodebit": 2.4
+  },
+  "RM100": {
+   "duitnow": 1.5,
+   "tng": 1.5,
+   "fpx": 1.25,
+   "card": 1.8,
+   "autodebit": 3.55
+  }
+ },
+ "review_hours_per_1000_new_listings": 1.7
+}

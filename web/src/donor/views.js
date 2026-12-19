@@ -245,7 +245,7 @@ export function renderPet(view, ctx, id, { onChange, reload }) {
 }
 
 // ------------------------------------------------------------------ how it works
-const HOW = ["monthly", "collect", "verify", "payout", "adopted", "fees", "checks", "demo"];
+const HOW = ["why", "monthly", "collect", "verify", "payout", "adopted", "fees", "checks", "demo"];
 export function renderHow(view) {
   view.replaceChildren(
     el("p", { class: "back" }, el("a", { href: "#/" }, "← ", t("pet.back"))),

@@ -209,4 +209,9 @@ export default {
   "upd.released": "{name}: the rescuer passed the identity check, so your gift was released.",
   "upd.refunded": "The listing for {name} was removed after a check. {amount} that hadn't been used is returned to you.",
   "review.reset": "Clear these checks (demo)",
+
+  // Week 9: fees at checkout, why the order
+  "co.fee": "Payment fee about {fee}, so {rest} reaches the pet's care.",
+  "how.why.h": "Why the longest waits come first",
+  "how.why.p": "On past PetFinder.my listings, pets still waiting after 100 days were 28% of all listings but at least 59% of the cost of food and routine care. Each one costs more than 20 times as much to feed and care for as a pet adopted in its first week. So the list starts with the pets likely to wait, not with the best photos.",
 };

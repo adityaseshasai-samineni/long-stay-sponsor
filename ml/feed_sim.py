@@ -92,7 +92,9 @@ def zs(x):
 
 class Sim:
     def __init__(self, pop: pd.DataFrame, P: np.ndarray, seed: int, beta: float, r: float,
-                 donors: int = DONORS_PER_DAY):
+                 donors: int = DONORS_PER_DAY, cont: float = CONTINUE, rate: float = BASE_RATE,
+                 gift_scale: float = 1.0, filters=FILTERS, rotation: float = 150.0):
+        self.cont, self.gifts, self.filters, self.rotation = cont, AMOUNTS * gift_scale, filters, rotation
         rng = self.rng = np.random.default_rng(seed)
         n = self.n = len(pop)
         (self.P, self.P_need), self.beta, self.donors = P, beta, donors
@@ -111,7 +113,7 @@ class Sim:
         self.real_cost = pop["daily"].to_numpy() * days_in_care + pop["one_off"].to_numpy()
         self.appeal_pred_z = zs(pop["appeal"].to_numpy())
         true_z = r * self.appeal_pred_z + np.sqrt(1 - r ** 2) * rng.standard_normal(n)
-        self.sponsor_p = np.minimum(BASE_RATE * np.exp(beta * true_z), 1.0)
+        self.sponsor_p = np.minimum(rate * np.exp(beta * true_z), 1.0)
         self.low_appeal = pop["appeal"].to_numpy() <= np.quantile(pop["appeal"], 1 / 3)
         self.funded = np.zeros(n)
         self.impr = np.zeros(n)
@@ -142,7 +144,7 @@ class Sim:
             return zs(need) + lam * self.appeal_pred_z[live]
         if ranker == "need, rotating":
             # Pets shown many times without a sponsorship drift down so others get a turn.
-            return need / (1 + self.impr_since[live] / 150)
+            return need / (1 + self.impr_since[live] / self.rotation)
         raise ValueError(ranker)
 
     def run(self, ranker: str) -> dict:
@@ -153,11 +155,11 @@ class Sim:
             idx = np.flatnonzero(live)
             order = idx[np.argsort(-self.scores(ranker, day, live), kind="stable")]
             feeds = {"all": order, "dog": order[self.dog[order]], "cat": order[~self.dog[order]]}
-            names = [f for f, _ in FILTERS]
-            probs = [p for _, p in FILTERS]
+            names = [f for f, _ in self.filters]
+            probs = [p for _, p in self.filters]
             choice = rng.choice(len(names), self.donors, p=probs)
             u = rng.random((self.donors, MAX_DEPTH, 2))
-            amounts = rng.choice(AMOUNTS, self.donors, p=AMOUNT_P)
+            amounts = rng.choice(self.gifts, self.donors, p=AMOUNT_P)
             for d in range(self.donors):
                 feed = feeds[names[choice[d]]]
                 depth = pos = 0
@@ -173,7 +175,7 @@ class Sim:
                         self.impr_since[i] = 0
                         break
                     depth += 1
-                    if u[d, depth - 1, 1] > CONTINUE:
+                    if u[d, depth - 1, 1] > self.cont:
                         break
         return self.metrics()
 

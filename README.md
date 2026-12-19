@@ -51,6 +51,15 @@ The copy check, tested on 14,652 cover photos: it asks a person to look at 0.7% 
 finds 98–100% of copies that were shrunk, recoloured, mirrored, captioned or cropped by 10%, 89% of 20%
 crops, but only a third of 30% crops and screenshots ([results](reports/duplicates.json)).
 
+**Why rank by need:** pets still waiting after 100 days are 28% of listings but at least 59% of the cost of food
+and routine care ([wait_costs.json](reports/wait_costs.json)). In 400 simulated worlds with randomly drawn, invented donors, the
+app's feed order raised about as much as newest-first (0.88–1.10 times) and sent 2.5 times as much to
+those pets (1.8–3.4 times) ([results](reports/feed_sensitivity.json)).
+
+**Funds against cost:** RM70–2,900 raised per 1,000 visitors (central RM500), against about RM2 of hosting and
+4% in payment fees. The range is wide because it rests on other charities' numbers
+([money flow](reports/money_flow.md)).
+
 Known limits: the data is from about 2018–19 and has no dates; need is understated for people
 with a single listing; donor behaviour has only been simulated. The full analysis is in
 [notebooks/long_stay_sponsor.ipynb](notebooks/long_stay_sponsor.ipynb).
@@ -100,6 +109,9 @@ uv run python build_final.py vector+seg yes        # shipped stay model
 uv run python monthly_plan.py                      # monthly amounts, tested on held-out predictions
 uv run python duplicates.py                        # copied photos and text
 uv run python feed_sim.py                          # simulated donors (synthetic)
+uv run python wait_costs.py                        # what long waits cost
+uv run python feed_sensitivity.py                  # feed orders in 400 simulated worlds
+uv run python funding_model.py                     # funds raised against running cost
 uv run python build_demo_pets.py                   # invented demo pets
 cd ../web && npm run parity && npm run parity:photo   # browser matches Python
 ```

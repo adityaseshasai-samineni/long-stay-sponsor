@@ -1,4 +1,4 @@
-# Money flow (draft, weeks 6–7)
+# Money flow
 
 Answers the writeup's required question: who pays, and how the money reaches
 PetFinder.my, shelters or individual rescuers. The in-app version is `#/how` on the donor
@@ -38,14 +38,44 @@ Donor ──pays──▶ PetFinder.my (merchant of record)
 | Fees | Payment fee from the gift, shown before paying; PetFinder.my keeps an optional tip only | Sustains the platform without a hidden cut |
 | Tax | No deduction claims unless the payee is approved under section 44(6) | Malaysian law; already in the app's receipt text |
 
-## Still open (week 9)
+## Fees
 
-- **Fees with sources:** current FPX, DuitNow, Touch 'n Go and card rates from licensed
-  Malaysian gateways, and the fee share of a typical RM30–50 gift. This goes into cost
-  per 1,000 users.
-- **Gateway e-KYC for individuals:** which licensed gateways onboard individuals (not
-  only companies), and how payouts to individuals are taxed.
-- **Payout volume:** one transfer per rescuer per month, so bank-transfer costs stay small.
-- Surplus rule: confirm with PetFinder.my that moving unused money from a single gift is
-  acceptable to donors. Monthly sponsors already choose at checkout.
-- Which licensed gateways offer DuitNow AutoDebit to a platform like PetFinder.my, and its fees.
+Read from the gateways' own price pages on Dec 19, 2026. The app uses Billplz's Basic plan (no annual
+fee) because it lists every method we need, including automatic monthly payments.
+
+| Method | Fee (Billplz Basic) | On RM30 | On RM100 |
+|---|---|---|---|
+| DuitNow QR, Touch 'n Go | 1.5% | RM0.45 | RM1.50 |
+| Debit or credit card | 1.8% | RM0.54 | RM1.80 |
+| Online banking (FPX) | RM1.25 | RM1.25 | RM1.25 |
+| Automatic monthly payment | 2.3% + RM1.25 | RM1.94 (6.5%) | RM3.55 |
+
+- The column order on [Billplz's page](https://main.billplz.com/pricing) was inferred, so confirm it before signing.
+- Other gateways differ: [HitPay](https://hitpayapp.com/my/pricing) charges RM2.50 for FPX and 1.2% for DuitNow QR;
+  [Curlec](https://curlec.com/pricing/) 1.5% for FPX (at least RM1); [toyyibPay](https://www.toyyibpay.com/pricing-plans/)
+  charges registered non-profits nothing for FPX.
+- **Small monthly gifts lose the most to fees.** Collecting RM90 every three months instead of RM30 a month
+  would cut the fee from 6.5% to 3.7%. Worth offering at launch.
+
+## Funds raised against running cost, per 1,000 visitors
+
+| | Low | Central | High |
+|---|---|---|---|
+| Visitors who give | 0.3% | 0.8% | 1.6% |
+| Raised in the first year | RM69 | RM504 | RM2,880 |
+| Payment fees | RM3 | RM20 | RM106 |
+| Hosting, at 10,000 visitors a month | RM2 | RM2 | RM2 |
+
+- High uses the average for nonprofit websites, [1.6% of visitors](https://mrbenchmarks.com/website-performance) (mostly US charities).
+  Central assumes half of that, because PetFinder.my's visitors come to adopt.
+- Static pages are [free to serve](https://developers.cloudflare.com/pages/functions/pricing/). The cost is one small server
+  for the ledger, limits and review queue, [USD 5 a month](https://developers.cloudflare.com/workers/platform/pricing/).
+- Not included: people's time to review about 2 in 100 new listings (about 1.7 hours per 1,000 listings), and identity checks.
+- Every input and its source: [ml/funding_inputs.json](../ml/funding_inputs.json).
+
+## Questions for PetFinder.my before launch
+
+- Which licensed gateway does it already use, and does that gateway pay out to individuals as well as companies?
+- What does an identity check cost per rescuer?
+- Are donors happy for unused money from a single gift to move to another pet? Monthly sponsors already choose at checkout.
+- How are payouts to individual rescuers taxed?

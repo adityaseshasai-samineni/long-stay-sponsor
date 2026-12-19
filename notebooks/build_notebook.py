@@ -16,21 +16,29 @@ code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip("\n")))
 md("""
 # Long-Stay Sponsor: who needs a sponsor, and how much?
 
-**The product:** PetFinder.my listings that are likely to wait 100+ days for a home get a
-concrete, costed sponsorship goal and a place in a donor feed ranked by need.
+**The problem:** pets still waiting after 100 days are 28% of PetFinder.my listings and take at
+least 59% of the money spent on food and routine care (section 9). A donor can't see who they will be.
+
+**The product:** listings likely to wait get a costed goal in ringgit, a place in a donor feed ranked
+by need, and monthly sponsorships that run until adoption.
+[Live demo](https://adityaseshasai-samineni.github.io/long-stay-sponsor/) (invented pets, simulated payments) and
+[code](https://github.com/adityaseshasai-samineni/long-stay-sponsor).
 
 **What the data science does here**
 
 1. Predicts how long a listed pet will wait (5 adoption-speed classes, calibrated).
 2. Turns the prediction into a **need score** that rescuers can't raise by uploading a worse listing.
 3. Turns expected days in care into a ringgit goal, using published Malaysian shelter and clinic prices.
-4. Tells rescuers which changes are *supported by evidence* within the same rescuer, and says so when nothing is.
+4. Sizes monthly sponsorships by the expected wait, so payments cover the care (tested in section 10).
+5. Tells rescuers which changes are *supported by evidence* within the same rescuer, and says so when nothing is.
+6. Spots copied photos and texts, so a person can check them before anyone gives money.
 
 Everything is validated with folds **grouped by rescuer**. The final model runs in the
 browser as ONNX (about 240 KB compressed), so serving costs close to nothing.
 
-*Rough version. Every cover photo is scored here with the shipped photo model; that
-model's own training (section 8) is summarised from the project's scripts.*
+Everything below is computed here from the competition data, except three summaries read from the
+project's scripts because they need other data or long runs: the photo model's own training (section 8),
+the copy check (section 13) and the published prices and benchmarks (sources listed with them).
 
 **To run:** attach the *PetFinder.my Adoption Prediction* competition data and turn internet on
 (the first cell fetches the project code from GitHub).
@@ -359,31 +367,176 @@ tab.rename(index={"mnv2_int8": "MobileNetV2 int8 (shipped)", "effl4_int8": "Effi
 """)
 
 md("""
-## 9. From days to ringgit
+## 9. Long waits are where the money goes
 
-Goal for the next 30 days = expected days in care × daily cost + vet items not yet done
-(vaccination, deworming, sterilisation, injury treatment). Prices are published Malaysian
-ones, such as SPCA Selangor's price lists and shelter budgets reported in the press. Each is
-listed with its source in `ml/cost_prices.json`.
+Every day of waiting costs food and routine care. Two price sets are used: a shelter that buys in bulk,
+and a person caring for a pet at home. Prices are published Malaysian ones (shelter budgets in the
+press, SPCA Selangor's price list, retail pet food), each listed with its source in
+`ml/cost_prices.json`. Only the first 90 days are counted, because the data says nothing after day
+100, so the cost of the longest waits is a **minimum**.
+""")
+code("""
+# Later sections reuse these out-of-fold predictions through the project's own scripts.
+ART = REPO / "artifacts"; ART.mkdir(exist_ok=True)
+pd.DataFrame(P, columns=[f"p{k}" for k in range(5)]).assign(PetID=df.PetID, y=y).to_csv(
+    ART / "oof_cal_vector_seg_text.csv", index=False)
+pd.DataFrame({"PetID": df.PetID, "p_long_full": p_long, "p_long_need": need_long, "eligible": elig,
+              **{f"need_p{k}": need[:, k] for k in range(5)}}).to_csv(ART / "oof_need.csv", index=False)
+
+def run(module, *args):
+    with contextlib.redirect_stdout(io.StringIO()):
+        module.main(*args)
+
+import wait_costs
+run(wait_costs)
+wc = json.loads((REPORTS / "wait_costs.json").read_text())["carers"]
+w = pd.DataFrame(wc["individual"]["by_wait"]).T
+fig, ax = plt.subplots(figsize=(7, 2.7))
+pos = np.arange(len(w))[::-1]
+ax.barh(pos + 0.19, 100 * w.listings_share, 0.34, color=GREY, label="share of listings")
+ax.barh(pos - 0.19, 100 * w.care_cost_share, 0.34, color=BLUE, label="share of food and care cost")
+for i, (l, k) in enumerate(zip(w.listings_share, w.care_cost_share)):
+    ax.text(100 * l + 0.8, pos[i] + 0.19, f"{l:.0%}", va="center", fontsize=9)
+    ax.text(100 * k + 0.8, pos[i] - 0.19, f"{k:.0%}", va="center", fontsize=9)
+ax.set_yticks(pos, w.index); ax.set_xticks([]); ax.grid(False); ax.spines["bottom"].set_visible(False)
+ax.set_title("Wait before adoption", loc="left", fontsize=11); ax.legend(frameon=False, loc="upper right"); ax.set_xlim(0, 72)
+plt.show()
+print(f"one pet waiting 100+ days costs {wc['individual']['ratio_100plus_to_first_week']:.0f} times as much to feed and care for "
+      f"as one adopted in its first week")
+print("\\nShare of all care costs that belongs to the listings ranked first:")
+pd.DataFrame(wc["individual"]["care_cost_reached_by_ranking_first"]).T[["any order", "need score", "perfect knowledge"]].style.format("{:.0%}")
+""")
+md("""
+**Reading it:** pets waiting 100+ days are a bit over a quarter of listings and well over half of the
+cost. Ranking by need finds much of that cost early, though far from all of it: the last column is
+what a perfect forecast would reach.
+""")
+
+md("""
+## 10. From days to ringgit
+
+**One-off goal:** expected days in care × daily cost + vet items not yet done (vaccination, deworming,
+sterilisation, injury treatment).
+
+**Monthly sponsorship:** expected cost over 90 days ÷ expected number of payments (today, then every 30
+days while the pet waits). The test draws each pet's adoption day inside its **true** class, then
+compares what the plan would have collected with what the care would have cost. 100% is right.
 """)
 code("""
 from cost_model import care_day_stats, funding_goal
+import monthly_plan
 
-goal30 = funding_goal(df, P, waited=0.0, horizon=30.0)
+goal30 = funding_goal(df, P, waited=0.0, horizon=30.0, carer="individual")
 care90 = care_day_stats(P, np.zeros(len(df)), 90.0)["mean"]
 print(f"vet items make up {goal30['one_off'].sum() / goal30['goal'].sum():.0%} of all 30-day goals")
 by = pd.DataFrame({"actual wait": pd.Categorical.from_codes(y, CLASS_LABELS),
                    "predicted care days (next 90)": care90, "30-day goal, RM": goal30["goal"]})
-by.groupby("actual wait", observed=True).mean().style.format("{:.0f}")
+display(by.groupby("actual wait", observed=True).mean().style.format("{:.0f}"))
+run(monthly_plan)
+mp = json.loads((REPORTS / "monthly_plan.json").read_text())
+print("Collected / cost of care, monthly plan:")
+pd.DataFrame(mp["coverage"]).T.drop(columns="listings").style.format("{:.0%}")
 """)
 md("""
-The prediction carries through to the money: pets that did wait 100+ days were predicted to
-need more days of care. Most of a 30-day goal is still vet items read straight from the
-listing (share printed above). That part is arithmetic, not machine learning.
+**Reading it:** most of a 30-day goal is vet items read straight from the listing. That part is
+arithmetic, not machine learning. The model earns its place in the monthly plan: sized by the predicted
+wait, payments cover the cost in every group, while the same wait for everyone undercharges pets that go
+home quickly and overcharges the ones that wait. Simply billing the 30-day goal each month
+charges for the same vet items again and again. The gain over "same wait for all" is a few percent in
+each group, and nothing overall.
 """)
 
 md("""
-## 10. Where the model is wrong
+## 11. Does the ranking still help if our donors are wrong? (simulation, synthetic donors)
+
+There is no donation data, so donors here are **invented**: they scroll the feed, prefer appealing
+photos, and give. Instead of trusting one set of made-up numbers, every one of them is drawn at
+random from a wide range, and each feed order meets the same donors. What holds in all of these
+worlds doesn't depend on our guesses. "Need, rotating" is what the app uses: need, with pets that have
+been shown many times moving down so that others get a turn.
+""")
+code("""
+import feed_sensitivity
+run(feed_sensitivity, 150)
+fs = json.loads((REPORTS / "feed_sensitivity.json").read_text())
+print(f"{fs['worlds']} worlds; ranges:", fs["ranges"])
+cmp = fs["compared_with_newest_first"]
+orders = ["appeal", "random", "need", "need, rotating"]
+fig, axes = plt.subplots(1, 2, figsize=(9, 2.6), sharey=True)
+for ax, key, title in zip(axes, ["raised_ratio", "money_reaching_100plus_day_pets_ratio"],
+                          ["Total raised", "Money reaching pets that waited 100+ days"]):
+    for i, o in enumerate(orders):
+        r, col = cmp[o][key], BLUE if o == "need, rotating" else GREY
+        ax.plot([r["p5"], r["p95"]], [i, i], color=col, lw=2); ax.plot(r["median"], i, "o", color=col, ms=8)
+        ax.annotate(f"{r['median']:.2f}×", (r["median"], i), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=9)
+    ax.axvline(1, color="#444", lw=1, ls=":"); ax.set_title(title, loc="left", fontsize=11); ax.set_ylim(-0.5, 3.6); ax.grid(axis="y", visible=False)
+    ax.set_xlabel("times newest first (median, 90% range)")
+axes[0].set_yticks(range(4), ["best photo first", "random order", "need", "need, rotating (ours)"])
+plt.tight_layout(); plt.show()
+pd.DataFrame({o: {"more reaches 100+ day pets": c["worlds_with_more_to_100plus_day_pets"],
+                  "raises at least as much": c["worlds_that_raise_at_least_as_much"]} for o, c in cmp.items()}).T.style.format(
+    "{:.0%}").set_caption("Share of worlds where, compared with newest first…")
+""")
+md("""
+**Reading it:** the rotating need order raises about as much as newest-first and sends far more of it to
+the pets that really wait. Need without rotation raises less, because the same few pets fill up.
+Best-photo-first raises the most, but the extra money goes to pets that would have found a
+home soon anyway. This says how money moves **between** pets. It is not a forecast of how much people will give.
+""")
+
+md("""
+## 12. Funds raised against running cost
+
+An estimate per 1,000 visitors to the sponsor pages, from published benchmarks with a low, central and
+high value for each input. Most benchmarks are from US charities, and PetFinder.my's visitors come to
+adopt, so the central case assumes **half** the average giving rate. Sources and every assumption are in
+`ml/funding_inputs.json`.
+""")
+code("""
+import funding_model
+run(funding_model)
+fm = json.loads((REPORTS / "funding_model.json").read_text())
+inputs = json.loads((REPO / "ml/funding_inputs.json").read_text())
+f = pd.DataFrame(fm["funds"])
+display(pd.DataFrame(fm["inputs"]).rename(index={"share_who_give": "visitors who give", "gift_rm": "gift, RM",
+        "share_monthly": "of those, monthly", "payments_first_year": "payments in year 1"}))
+pd.DataFrame({
+    "raised, RM": f.loc["raised_rm"], "payment fees, RM": f.loc["payment_fees_rm"],
+    "hosting at 10,000 visitors a month, RM": fm["hosting_rm_per_1000_visitors"]["10,000 visitors a month"],
+    "days of food and care for one pet at home": {c: v["individual"] for c, v in fm["pet_days_of_food_and_care_per_1000_visitors"].items()},
+    "share of funds from monthly sponsors": f.loc["from_monthly_share"],
+}).T.style.format("{:,.2f}").set_caption("Per 1,000 visitors")
+""")
+code("""
+for k, v in inputs["sources"].items():
+    print(f"- {v['title']}: {v['url']}")
+""")
+md("""
+**Reading it:** the range is wide because nobody has measured giving on this platform. Two things hold
+across it. Hosting is tiny next to the funds, so the real running cost is the payment fee. And a
+small share of monthly sponsors brings in a large share of the money, which is why the app offers
+monthly first. Time to review flagged listings is not included (about 2 in 100 new listings).
+""")
+
+md("""
+## 13. Copied listings (summary)
+
+Money attracts copies. Each new listing's photos are compared with earlier ones in two ways: a 256-bit
+fingerprint, and the embedding the photo model already computes. A match with another rescuer's listing
+goes to a person. Nothing is rejected automatically, because many matches are innocent. Full
+method and code: `ml/duplicates.py`.
+""")
+code("""
+dup = json.loads((REPORTS / "duplicates.json").read_text())
+r, c_ = dup["real_repeats"], dup["covers_flagged_between_rescuers"]
+print(f"{r['identical_files_in_2plus_listings']} of {r['photos']:,} photos appear in 2+ listings, {r['of_those_between_rescuers']} of them shared by different rescuers")
+print(f"{c_['share']:.1%} of cover photos would be flagged for a person to check; of {dup['manual_check']['fingerprint_pairs_viewed'] + dup['manual_check']['lookalike_pairs_viewed']} flagged pairs viewed, all were real matches")
+pd.DataFrame({k: v for k, v in dup["edited_copies_found"].items() if isinstance(v, dict)}).T.rename(
+    columns={"lookalike": "look-alike"}).style.format("{:.0%}").set_caption("Share of 1,200 edited copies found")
+""")
+
+md("""
+## 14. Where the model is wrong
 """)
 code("""
 size = pd.Series(groups).map(per_rescuer).to_numpy()
@@ -423,54 +576,34 @@ probability of a long wait, which is calibrated, for money.
 """)
 
 md("""
-## 11. Would need ranking change where the money goes? (simulation, synthetic donors)
+## 15. Limitations
 
-There is no donation data, so this is a **simulation with invented donor behaviour**, not
-evidence about real donors. Donors scroll the feed, prefer appealing photos, and give
-RM15–100. The question is only how the order of the feed shifts money between pets.
-""")
-code("""
-import feed_sim
-ART = REPO / "artifacts"; ART.mkdir(exist_ok=True)
-pd.DataFrame(P, columns=[f"p{k}" for k in range(5)]).assign(PetID=df.PetID, y=y).to_csv(
-    ART / "oof_cal_vector_seg_text.csv", index=False)
-pd.DataFrame({"PetID": df.PetID, "p_long_full": p_long, "p_long_need": need_long, "eligible": elig,
-              **{f"need_p{k}": need[:, k] for k in range(5)}}).to_csv(ART / "oof_need.csv", index=False)
-with contextlib.redirect_stdout(io.StringIO()):
-    feed_sim.main()
-sim = json.loads((REPORTS / "feed_sim.json").read_text())
-base = pd.DataFrame({k: {"raised (RM thousand)": v["raised"]["mean"] / 1000,
-                         "share to 100+ day pets": v["long_share_of_money"]["mean"]}
-                     for k, v in sim["results"]["base"].items()}).T
-display(base.loc[["newest", "random", "appeal", "need", "need, rotating"]].style.format(
-    {"raised (RM thousand)": "{:.0f}", "share to 100+ day pets": "{:.0%}"}))
-rot = pd.DataFrame({s: {"newest first": r["newest"]["long_share_of_money"]["mean"],
-                        "need, rotating": r["need, rotating"]["long_share_of_money"]["mean"]}
-                    for s, r in sim["results"].items()}).T
-print("Share of money reaching 100+ day pets, under different assumptions about donors:")
-display(rot.style.format("{:.0%}"))
-""")
-md("""
-In every scenario, need ranking sends far more of the money to pets that really did wait
-100+ days. It does **not** raise more in total: ranking by photo appeal raises the most and
-sends the least to long-stayers. The case for need ranking is where the money goes, not how
-much comes in. The final notebook will put a ringgit value on that trade.
-""")
-
-md("""
-## 12. Limitations
-
-- **Age of the data:** listings are from about 2018–19, with no dates, so the model can't be
-  tested over time. Prices, fees and adoption habits have changed.
-- **Waits are in bands**, not exact days. Days in care assume pets are adopted evenly within
-  each band, and everything past 100 days is extrapolated.
+- **Age of the data.** Listings are from about 2018–19 and have no dates, so the model can't be tested
+  over time. Prices, adoption habits and the platform have changed since. The ranking may carry over
+  better than the exact probabilities.
+- **Waits are in bands**, not exact days. Days in care assume pets are adopted evenly within each band,
+  and nothing is known after day 100.
+- **First-time rescuers are understated** (section 14). They are most of the people who list.
 - **The within-rescuer estimates are still observational.** They remove what is constant
   about a rescuer, not what changes between their listings.
 - **Photo appeal was learned from page views** of another PetFinder.my product (Pawpularity),
   not from donations.
-- **Donor behaviour is invented.** Real click and donation data is the first thing to collect
-  after launch, along with recalibration on current listings.
-- **Shelter prices understate what an individual rescuer pays** for retail food or boarding.
+- **Donors are invented, and the funds estimate rests on other charities' numbers.** Neither says what
+  PetFinder.my's visitors will do.
+- **Prices for people caring at home are rough:** one retail food price, an assumed 250 g a day and general clinic
+  price guides. Boarding is not included.
+- **Almost all descriptions are in English**, so text in other languages is scored less reliably.
+
+## 16. What to measure after launch
+
+1. **Calibration every month:** of pets predicted to wait 100+ days with 30% chance, do about 30% wait? Refit the
+   calibrator first, and the model only if ranking (AUC) also drops.
+2. **Rescuer history:** add the number of earlier listings, known at posting time on the live site.
+3. **The feed order:** show a share of visitors newest-first, and compare total raised and money reaching
+   long waits. That replaces section 11 with real donors.
+4. **Giving:** share of visitors who give, gift size, and how long monthly sponsors stay. That replaces the
+   benchmarks in section 12.
+5. **Copy checks:** share flagged, and how many of those were real.
 """)
 code("""print(f"Finished in {(time.time() - t_start) / 60:.1f} minutes")""")
 

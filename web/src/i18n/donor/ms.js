@@ -209,4 +209,9 @@ export default {
   "upd.released": "{name}: penyelamat telah lulus semakan identiti, jadi sumbangan anda telah dilepaskan.",
   "upd.refunded": "Iklan untuk {name} dikeluarkan selepas semakan. {amount} yang belum digunakan dikembalikan kepada anda.",
   "review.reset": "Kosongkan semakan ini (demo)",
+
+  // Week 9: fees at checkout, why the order
+  "co.fee": "Caj pembayaran kira-kira {fee}, jadi {rest} sampai untuk penjagaan haiwan ini.",
+  "how.why.h": "Mengapa haiwan yang paling lama menunggu didahulukan",
+  "how.why.p": "Dalam iklan lama PetFinder.my, haiwan yang masih menunggu selepas 100 hari ialah 28% daripada semua iklan, tetapi sekurang-kurangnya 59% daripada kos makanan dan penjagaan rutin. Kos memberi makan dan menjaga setiap seekor melebihi 20 kali ganda haiwan yang diambil angkat pada minggu pertama. Jadi senarai bermula dengan haiwan yang mungkin lama menunggu, bukan dengan gambar yang paling menarik.",
 };

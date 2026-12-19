@@ -1,0 +1,115 @@
+{
+ "window_days": 90,
+ "note": "care = food and routine medical for the first 90 days; pets still waiting at day 100 cost at least this",
+ "listings": 14993,
+ "carers": {
+  "shelter": {
+   "by_wait": {
+    "same day to 7 days": {
+     "listings_share": 0.233,
+     "care_cost_share": 0.018,
+     "care_rm_per_pet": 5.8,
+     "care_rm_per_listing": 8.5,
+     "vet_rm_per_listing": 169.8
+    },
+    "8 to 30 days": {
+     "listings_share": 0.269,
+     "care_cost_share": 0.109,
+     "care_rm_per_pet": 29.0,
+     "care_rm_per_listing": 45.0,
+     "vet_rm_per_listing": 172.8
+    },
+    "31 to 90 days": {
+     "listings_share": 0.217,
+     "care_cost_share": 0.279,
+     "care_rm_per_pet": 92.6,
+     "care_rm_per_listing": 142.1,
+     "vet_rm_per_listing": 167.0
+    },
+    "100+ days": {
+     "listings_share": 0.28,
+     "care_cost_share": 0.594,
+     "care_rm_per_pet": 135.7,
+     "care_rm_per_listing": 234.8,
+     "vet_rm_per_listing": 203.4
+    }
+   },
+   "ratio_100plus_to_first_week": 23.4,
+   "total_care_rm": 1659690,
+   "care_cost_reached_by_ranking_first": {
+    "top 10%": {
+     "need score": 0.185,
+     "full prediction": 0.187,
+     "any order": 0.1,
+     "perfect knowledge": 0.213
+    },
+    "top 20%": {
+     "need score": 0.328,
+     "full prediction": 0.325,
+     "any order": 0.2,
+     "perfect knowledge": 0.43
+    },
+    "top 30%": {
+     "need score": 0.464,
+     "full prediction": 0.454,
+     "any order": 0.3,
+     "perfect knowledge": 0.62
+    }
+   }
+  },
+  "individual": {
+   "by_wait": {
+    "same day to 7 days": {
+     "listings_share": 0.233,
+     "care_cost_share": 0.018,
+     "care_rm_per_pet": 7.9,
+     "care_rm_per_listing": 11.5,
+     "vet_rm_per_listing": 304.0
+    },
+    "8 to 30 days": {
+     "listings_share": 0.269,
+     "care_cost_share": 0.109,
+     "care_rm_per_pet": 39.7,
+     "care_rm_per_listing": 61.5,
+     "vet_rm_per_listing": 305.2
+    },
+    "31 to 90 days": {
+     "listings_share": 0.217,
+     "care_cost_share": 0.279,
+     "care_rm_per_pet": 127.0,
+     "care_rm_per_listing": 194.8,
+     "vet_rm_per_listing": 297.3
+    },
+    "100+ days": {
+     "listings_share": 0.28,
+     "care_cost_share": 0.594,
+     "care_rm_per_pet": 185.8,
+     "care_rm_per_listing": 321.5,
+     "vet_rm_per_listing": 373.9
+    }
+   },
+   "ratio_100plus_to_first_week": 23.5,
+   "total_care_rm": 2272915,
+   "care_cost_reached_by_ranking_first": {
+    "top 10%": {
+     "need score": 0.186,
+     "full prediction": 0.188,
+     "any order": 0.1,
+     "perfect knowledge": 0.213
+    },
+    "top 20%": {
+     "need score": 0.33,
+     "full prediction": 0.326,
+     "any order": 0.2,
+     "perfect knowledge": 0.43
+    },
+    "top 30%": {
+     "need score": 0.466,
+     "full prediction": 0.455,
+     "any order": 0.3,
+     "perfect knowledge": 0.62
+    }
+   }
+  }
+ }
+}

@@ -118,8 +118,8 @@ onLocaleChange((code) => {
   route();
   renderMessage(view, t("feed.loading"));
   try {
-    const [cost, labels, data] = await Promise.all(
-      ["models/cost_config.json", "data/labels.json", "data/demo_pets.json"].map(json));
+    const [cost, labels, data, fees] = await Promise.all(
+      ["models/cost_config.json", "data/labels.json", "data/demo_pets.json", "models/fees.json"].map(json));
     ctx.demo = data.pets;
     ctx.modelVersion = data.predictions.model_version;
     setCatalog();
@@ -132,6 +132,7 @@ onLocaleChange((code) => {
       missing.forEach((i, k) => { ctx.preds[i] = preds[k]; ctx.needs[i] = needs[k]; });
     }
     ctx.stay = { cost, labels };
+    ctx.fees = fees; // what a licensed Malaysian gateway charges (ml/funding_inputs.json)
   } catch (err) {
     console.error(err);
     renderMessage(view, t("load.error"), true);

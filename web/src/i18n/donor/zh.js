@@ -209,4 +209,9 @@ export default {
   "upd.released": "{name}：救援者已通过身份核实，你的捐款已发放。",
   "upd.refunded": "{name} 的刊登在检查后被移除。尚未使用的 {amount} 已退还给你。",
   "review.reset": "清除这些检查记录（演示）",
+
+  // Week 9: fees at checkout, why the order
+  "co.fee": "支付手续费约 {fee}，所以有 {rest} 用于照顾宠物。",
+  "how.why.h": "为什么等得最久的排在前面",
+  "how.why.p": "在过去的 PetFinder.my 刊登中，100 天后仍在等待的宠物占全部刊登的 28%，却至少占食物和日常护理费用的 59%。每一只的喂养和照顾费用，是第一周就被领养的宠物的 20 多倍。所以列表从可能久等的宠物开始，而不是从照片最好看的开始。",
 };
