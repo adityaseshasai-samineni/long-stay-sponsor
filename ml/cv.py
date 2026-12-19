@@ -8,7 +8,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score, log_loss, roc_auc_score
-from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold
+from sklearn.model_selection import GroupShuffleSplit
 
 from features import LONG_STAY, ROOT
 
@@ -24,9 +24,37 @@ LGBM_PARAMS = dict(objective="multiclass", n_estimators=3000, learning_rate=0.03
 
 
 def make_folds(y: np.ndarray, groups: np.ndarray, n_splits: int = 5, seed: int = SEED):
-    """Stratified by class, grouped by rescuer: no rescuer is in both train and validation."""
-    X_dummy = np.zeros(len(y))
-    return list(StratifiedGroupKFold(n_splits, shuffle=True, random_state=seed).split(X_dummy, y, groups))
+    """Stratified by class, grouped by rescuer: no rescuer is in both train and validation.
+
+    Same folds as scikit-learn 1.8+'s shuffled StratifiedGroupKFold. Written out here because
+    older versions (Kaggle's image has one) give different, uneven folds for the same seed.
+    """
+    _, y_inv, y_cnt = np.unique(y, return_inverse=True, return_counts=True)
+    _, g_inv, g_cnt = np.unique(groups, return_inverse=True, return_counts=True)
+    per_group = np.zeros((len(g_cnt), len(y_cnt)))
+    np.add.at(per_group, (g_inv, y_inv), 1)
+
+    order = np.arange(len(g_cnt))
+    np.random.RandomState(seed).shuffle(order)
+    # Rescuers with the most lopsided class counts go first; ties keep the shuffled order.
+    order = order[np.argsort(-np.std(per_group[order], axis=1), kind="stable")]
+
+    per_fold = np.zeros((n_splits, len(y_cnt)))
+    fold_of_group = np.empty(len(g_cnt), int)
+    for g in order:
+        best, best_spread, best_size = 0, np.inf, np.inf
+        for f in range(n_splits):
+            per_fold[f] += per_group[g]
+            spread = np.mean(np.std(per_fold / y_cnt, axis=0))
+            per_fold[f] -= per_group[g]
+            size = per_fold[f].sum()
+            if spread < best_spread or (np.isclose(spread, best_spread) and size < best_size):
+                best, best_spread, best_size = f, spread, size
+        per_fold[best] += per_group[g]
+        fold_of_group[g] = best
+
+    fold = fold_of_group[g_inv]
+    return [(np.flatnonzero(fold != f), np.flatnonzero(fold == f)) for f in range(n_splits)]
 
 
 def ev_cut_classes(proba_valid: np.ndarray, y_train: np.ndarray) -> np.ndarray:

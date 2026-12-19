@@ -1,7 +1,7 @@
 """Week 1: length-of-stay model. Baselines vs LightGBM under rescuer-grouped CV.
 
 Every model outputs a probability for each of the 5 AdoptionSpeed classes.
-Folds: StratifiedGroupKFold(5) grouped by RescuerID, so a rescuer's listings
+Folds: 5 stratified folds (cv.make_folds) grouped by RescuerID, so a rescuer's listings
 never appear in both train and validation.
 
 Writes:

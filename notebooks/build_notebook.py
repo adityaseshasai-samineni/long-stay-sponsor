@@ -40,6 +40,7 @@ md("## 1. Setup")
 code("""
 import contextlib, io, json, os, shutil, subprocess, sys, tempfile, time, warnings
 from pathlib import Path
+t_start = time.time()
 
 # Library deprecation notices only; they also print local file paths.
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -100,7 +101,6 @@ pd.set_option("display.precision", 3)
 BLUE, GREY, PLUM = "#257de0", "#8a94a0", "#8e3b5f"
 plt.rcParams.update({"figure.dpi": 110, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.grid": True, "grid.alpha": 0.25, "font.size": 10})
-t_start = time.time()
 print("code:", "found", "| data:", "found")
 """)
 
@@ -269,9 +269,10 @@ plt.show()
 """)
 
 md("""
-**Reading it:** overall, the raw model is already well calibrated, and the calibrator does
-not improve the average error. Its job is the table above: removing the bias in specific
-groups, such as listings with no photo, so that no group's goals are systematically off.
+**Reading it:** the raw model is already well calibrated overall, with an average error
+around one percentage point. Whether the calibrator nudges that up or down depends on how
+the folds fall, so we claim no gain there. Its job is the table above: removing the bias in
+specific groups, such as listings with no photo, so that no group's goals are systematically off.
 """)
 
 md("""
