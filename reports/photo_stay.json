@@ -1,0 +1,77 @@
+{
+  "arms": {
+    "base": {
+      "logloss": {
+        "mean": 1.356,
+        "delta_vs_base": 0.0,
+        "folds_better": 0
+      },
+      "auc_long_stay": {
+        "mean": 0.7573,
+        "delta_vs_base": 0.0,
+        "folds_better": 0
+      },
+      "qwk_ev": {
+        "mean": 0.3833,
+        "delta_vs_base": 0.0,
+        "folds_better": 0
+      },
+      "brier_long_stay": {
+        "mean": 0.1678,
+        "delta_vs_base": 0.0,
+        "folds_better": 0
+      }
+    },
+    "+ appeal": {
+      "logloss": {
+        "mean": 1.3472,
+        "delta_vs_base": -0.0089,
+        "folds_better": 5
+      },
+      "auc_long_stay": {
+        "mean": 0.7662,
+        "delta_vs_base": 0.0088,
+        "folds_better": 5
+      },
+      "qwk_ev": {
+        "mean": 0.401,
+        "delta_vs_base": 0.0177,
+        "folds_better": 4
+      },
+      "brier_long_stay": {
+        "mean": 0.1652,
+        "delta_vs_base": -0.0026,
+        "folds_better": 5
+      }
+    },
+    "+ appeal+stats": {
+      "logloss": {
+        "mean": 1.3424,
+        "delta_vs_base": -0.0136,
+        "folds_better": 5
+      },
+      "auc_long_stay": {
+        "mean": 0.7731,
+        "delta_vs_base": 0.0158,
+        "folds_better": 5
+      },
+      "qwk_ev": {
+        "mean": 0.4175,
+        "delta_vs_base": 0.0342,
+        "folds_better": 5
+      },
+      "brier_long_stay": {
+        "mean": 0.1633,
+        "delta_vs_base": -0.0045,
+        "folds_better": 5
+      }
+    }
+  },
+  "long_stay_rate_by_appeal_tercile": {
+    "low": 0.3524,
+    "mid": 0.2809,
+    "high": 0.1824
+  },
+  "corr_appeal_adoption_speed": -0.1822,
+  "n_with_photo": 14652
+}

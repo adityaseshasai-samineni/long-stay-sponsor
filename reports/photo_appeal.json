@@ -1,0 +1,227 @@
+{
+  "n_photos": 9912,
+  "target_mean": 38.04,
+  "target_sd": 20.59,
+  "share_100": 0.0291,
+  "results": [
+    {
+      "model": "mean",
+      "rmse": 20.592,
+      "r2": -0.0001,
+      "spearman": -0.0127,
+      "pair_acc_gap20": 0.496,
+      "rmse_fold_sd": 0.299
+    },
+    {
+      "model": "photo stats (6)",
+      "rmse": 20.57,
+      "r2": 0.002,
+      "spearman": 0.0388,
+      "pair_acc_gap20": 0.5242,
+      "rmse_fold_sd": 0.293
+    },
+    {
+      "model": "hand labels (12, not available in app)",
+      "rmse": 20.6,
+      "r2": -0.0008,
+      "spearman": 0.0011,
+      "pair_acc_gap20": 0.5011,
+      "rmse_fold_sd": 0.291
+    },
+    {
+      "model": "mnv2",
+      "rmse": 18.79,
+      "r2": 0.1673,
+      "spearman": 0.3482,
+      "pair_acc_gap20": 0.7044,
+      "rmse_fold_sd": 0.269,
+      "onnx_mb": 8.8,
+      "alphas": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ]
+    },
+    {
+      "model": "mnv2 +mirror",
+      "rmse": 18.748,
+      "r2": 0.171,
+      "spearman": 0.3518,
+      "pair_acc_gap20": 0.7049,
+      "rmse_fold_sd": 0.257,
+      "onnx_mb": 8.8,
+      "alphas": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ]
+    },
+    {
+      "model": "mnv2_int8",
+      "rmse": 18.844,
+      "r2": 0.1625,
+      "spearman": 0.3428,
+      "pair_acc_gap20": 0.7006,
+      "rmse_fold_sd": 0.262,
+      "onnx_mb": 2.4,
+      "alphas": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ]
+    },
+    {
+      "model": "mnv2_int8 +mirror",
+      "rmse": 18.772,
+      "r2": 0.1689,
+      "spearman": 0.3506,
+      "pair_acc_gap20": 0.7051,
+      "rmse_fold_sd": 0.25,
+      "onnx_mb": 2.4,
+      "alphas": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ]
+    },
+    {
+      "model": "effl4",
+      "rmse": 18.585,
+      "r2": 0.1853,
+      "spearman": 0.371,
+      "pair_acc_gap20": 0.7166,
+      "rmse_fold_sd": 0.369,
+      "onnx_mb": 46.8,
+      "alphas": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ]
+    },
+    {
+      "model": "effl4 +mirror",
+      "rmse": 18.521,
+      "r2": 0.1909,
+      "spearman": 0.3792,
+      "pair_acc_gap20": 0.7201,
+      "rmse_fold_sd": 0.373,
+      "onnx_mb": 46.8,
+      "alphas": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ]
+    },
+    {
+      "model": "effl4_int8",
+      "rmse": 18.592,
+      "r2": 0.1848,
+      "spearman": 0.3687,
+      "pair_acc_gap20": 0.7157,
+      "rmse_fold_sd": 0.358,
+      "onnx_mb": 12.3,
+      "alphas": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ]
+    },
+    {
+      "model": "effl4_int8 +mirror",
+      "rmse": 18.525,
+      "r2": 0.1906,
+      "spearman": 0.3774,
+      "pair_acc_gap20": 0.7197,
+      "rmse_fold_sd": 0.368,
+      "onnx_mb": 12.3,
+      "alphas": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ]
+    },
+    {
+      "model": "mnv2+effl4 +mirror",
+      "rmse": 18.371,
+      "r2": 0.204,
+      "spearman": 0.3925,
+      "pair_acc_gap20": 0.7286,
+      "rmse_fold_sd": 0.334
+    }
+  ],
+  "chosen": {
+    "model": "mnv2_int8",
+    "alpha": 10000,
+    "pearson": 0.4033,
+    "onnx_mb": 2.37,
+    "tips": [
+      {
+        "stat": "brightness",
+        "side": "below",
+        "threshold": 0.35256295683472505,
+        "text": "It looks dark. Try daylight or a spot near a window.",
+        "effect": 1.7
+      }
+    ],
+    "tip_table": [
+      {
+        "stat": "brightness",
+        "threshold": 0.35256,
+        "n_below": 992,
+        "points_lower": 1.66,
+        "se": 0.67
+      },
+      {
+        "stat": "sharpness",
+        "threshold": 5.49776,
+        "n_below": 992,
+        "points_lower": -2.61,
+        "se": 0.73
+      },
+      {
+        "stat": "megapixels",
+        "threshold": 0.42466,
+        "n_below": 992,
+        "points_lower": -1.13,
+        "se": 0.71
+      },
+      {
+        "stat": "contrast",
+        "threshold": 0.16778,
+        "n_below": 992,
+        "points_lower": -0.33,
+        "se": 0.68
+      },
+      {
+        "stat": "colorfulness",
+        "threshold": 0.05873,
+        "n_below": 992,
+        "points_lower": -0.03,
+        "se": 0.69
+      }
+    ],
+    "decoder_robustness": {
+      "n": 200,
+      "median_abs_shift": 0.985,
+      "p95_abs_shift": 3.209,
+      "max_abs_shift": 5.421
+    },
+    "adopt_scored": 14652
+  }
+}

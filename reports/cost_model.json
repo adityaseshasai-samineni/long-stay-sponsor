@@ -1,0 +1,205 @@
+{
+  "oof_file": "oof_cal_vector_seg_text.csv",
+  "coverage_80pct_intervals": [
+    {
+      "design": "random",
+      "pool_size": 1,
+      "coverage_pct": 88.6,
+      "half_width_pct_of_mean": 102.2,
+      "eligible_rescuers": null
+    },
+    {
+      "design": "random",
+      "pool_size": 5,
+      "coverage_pct": 78.1,
+      "half_width_pct_of_mean": 42.5,
+      "eligible_rescuers": null
+    },
+    {
+      "design": "random",
+      "pool_size": 10,
+      "coverage_pct": 80.7,
+      "half_width_pct_of_mean": 29.9,
+      "eligible_rescuers": null
+    },
+    {
+      "design": "random",
+      "pool_size": 30,
+      "coverage_pct": 80.5,
+      "half_width_pct_of_mean": 17.2,
+      "eligible_rescuers": null
+    },
+    {
+      "design": "same_rescuer",
+      "pool_size": 5,
+      "coverage_pct": 58.2,
+      "half_width_pct_of_mean": 44.5,
+      "eligible_rescuers": 507
+    },
+    {
+      "design": "same_rescuer",
+      "pool_size": 10,
+      "coverage_pct": 55.2,
+      "half_width_pct_of_mean": 31.6,
+      "eligible_rescuers": 200
+    },
+    {
+      "design": "same_rescuer",
+      "pool_size": 30,
+      "coverage_pct": 47.9,
+      "half_width_pct_of_mean": 17.3,
+      "eligible_rescuers": 50
+    },
+    {
+      "design": "same_rescuer_rho",
+      "pool_size": 5,
+      "coverage_pct": 80.9,
+      "half_width_pct_of_mean": 64.3,
+      "eligible_rescuers": 507
+    },
+    {
+      "design": "same_rescuer_rho",
+      "pool_size": 10,
+      "coverage_pct": 78.8,
+      "half_width_pct_of_mean": 49.8,
+      "eligible_rescuers": 200
+    },
+    {
+      "design": "same_rescuer_rho",
+      "pool_size": 30,
+      "coverage_pct": 78.7,
+      "half_width_pct_of_mean": 36.2,
+      "eligible_rescuers": 50
+    }
+  ],
+  "rescuer_correlation": {
+    "size_buckets_from": [
+      2,
+      10,
+      30,
+      100
+    ],
+    "rho_half_a": [
+      0.3778,
+      0.196,
+      0.1258,
+      0.0545
+    ],
+    "rho_half_b": [
+      0.3567,
+      0.1604,
+      0.1179,
+      0.1314
+    ],
+    "rho_all": [
+      0.3671,
+      0.1775,
+      0.1223,
+      0.0765
+    ]
+  },
+  "per_listing_30d": {
+    "goal": {
+      "count": 14993.0,
+      "mean": 213.3,
+      "std": 280.0,
+      "min": 14.7,
+      "10%": 31.4,
+      "50%": 130.2,
+      "90%": 431.7,
+      "max": 4537.5
+    },
+    "goal_p10": {
+      "count": 14993.0,
+      "mean": 176.6,
+      "std": 253.3,
+      "min": 0.8,
+      "10%": 6.4,
+      "50%": 108.6,
+      "90%": 371.2,
+      "max": 4431.6
+    },
+    "goal_p90": {
+      "count": 14993.0,
+      "mean": 232.5,
+      "std": 291.7,
+      "min": 32.2,
+      "10%": 40.7,
+      "50%": 141.5,
+      "90%": 466.8,
+      "max": 4575.6
+    },
+    "care_cost": {
+      "count": 14993.0,
+      "mean": 51.2,
+      "std": 58.2,
+      "min": 12.3,
+      "10%": 20.1,
+      "50%": 35.5,
+      "90%": 93.9,
+      "max": 1354.3
+    },
+    "one_off": {
+      "count": 14993.0,
+      "mean": 162.1,
+      "std": 235.4,
+      "min": 0.0,
+      "10%": 0.0,
+      "50%": 105.0,
+      "90%": 340.0,
+      "max": 4387.5
+    },
+    "daily_cost": {
+      "count": 14993.0,
+      "mean": 2.3,
+      "std": 2.4,
+      "min": 1.1,
+      "10%": 1.2,
+      "50%": 1.8,
+      "90%": 4.3,
+      "max": 52.5
+    }
+  },
+  "per_listing_90d": {
+    "goal": {
+      "count": 14993.0,
+      "mean": 281.0,
+      "std": 352.1,
+      "min": 22.6,
+      "10%": 69.5,
+      "50%": 191.5,
+      "90%": 566.1,
+      "max": 6350.2
+    },
+    "goal_p10": {
+      "count": 14993.0,
+      "mean": 185.6,
+      "std": 263.9,
+      "min": 0.8,
+      "10%": 7.0,
+      "50%": 121.3,
+      "90%": 406.0,
+      "max": 6198.0
+    },
+    "goal_p90": {
+      "count": 14993.0,
+      "mean": 379.9,
+      "std": 422.3,
+      "min": 77.8,
+      "10%": 140.1,
+      "50%": 259.4,
+      "90%": 750.0,
+      "max": 7726.8
+    }
+  },
+  "one_off_share_of_goal_90d_pct": 60.6,
+  "price_sensitivity_90d_total_rm": {
+    "low": 3589013,
+    "central": 4212854,
+    "high": 5211711
+  },
+  "tier_sensitivity_90d_total_rm": {
+    "shelter": 4212854,
+    "private": 6186737
+  }
+}

@@ -1,0 +1,45 @@
+# Money flow (draft, week 6)
+
+Answers the writeup's required question: who pays, and how the money reaches
+PetFinder.my, shelters or individual rescuers. The in-app version is `#/how` on the donor
+site, in four languages. This is the design for launch; in the demo everything below is
+simulated.
+
+```
+Donor ──pays──▶ PetFinder.my (merchant of record)
+                through a licensed Malaysian payment gateway
+                  │  payment fee deducted, shown before paying
+                  ▼
+          Ledger per pet (goal capped by the cost model)
+                  │
+     verified rescuer or shelter (e-KYC + bank account in own / shelter's name
+                  │                + PetFinder.my account history)
+                  ▼
+   monthly: food and routine care        on receipt: vet items
+                  │
+     adopted early ──▶ surplus to the rescuer's next long-stayer,
+                       else the highest-need pet in the same state
+```
+
+## Decisions
+
+| Question | Choice | Why |
+|---|---|---|
+| Who holds the money | PetFinder.my, via a licensed gateway | Rescuers shouldn't handle card data; donors fear paying strangers' personal accounts (reports/kyc_malaysia.md) |
+| Who can be paid | Rescuers and shelters that pass the gateway's e-KYC, with a bank account in their own or their shelter's name, plus a PetFinder.my account history check | Most PetFinder.my listings come from individual rescuers, so "registered charities only" would exclude most pets |
+| What is paid, when | Food and routine care monthly; vet items on an uploaded clinic receipt | Ties payouts to the itemised goal; limits the loss from a fake listing to one month of food |
+| Goal size | Capped by the cost model | Nobody can inflate an ask |
+| Surplus after adoption | Same rescuer's longest-waiting pet, else the highest-need pet in the state; the donor is told | Keeps money where the donor meant it to go |
+| Fees | Payment fee from the gift, shown before paying; PetFinder.my keeps an optional tip only | Sustains the platform without a hidden cut |
+| Tax | No deduction claims unless the payee is approved under section 44(6) | Malaysian law; already in the app's receipt text |
+
+## Still open (week 9)
+
+- **Fees with sources:** current FPX, DuitNow, Touch 'n Go and card rates from licensed
+  Malaysian gateways, and the fee share of a typical RM30–50 gift. This goes into cost
+  per 1,000 users.
+- **Gateway e-KYC for individuals:** which licensed gateways onboard individuals (not
+  only companies), and how payouts to individuals are taxed.
+- **Payout volume:** one transfer per rescuer per month, so bank-transfer costs stay small.
+- Surplus rule: confirm with PetFinder.my that moving a gift to another pet is acceptable
+  to donors (a checkbox at checkout may be needed).

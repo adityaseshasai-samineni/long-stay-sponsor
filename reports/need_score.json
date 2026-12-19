@@ -1,0 +1,112 @@
+{
+  "auc_long_stay": {
+    "full": 0.7643,
+    "need": 0.7233,
+    "need_within_eligible": 0.7302
+  },
+  "spearman_with_photo_count": {
+    "full": -0.282,
+    "need": -0.0574
+  },
+  "top_decile_mix": {
+    "full": {
+      "no_photo": 0.1193,
+      "under_3_photos": 0.594,
+      "under_20_words": 0.3213,
+      "precision_long_stay": 0.672
+    },
+    "need": {
+      "no_photo": 0.0193,
+      "under_3_photos": 0.4307,
+      "under_20_words": 0.178,
+      "precision_long_stay": 0.6093
+    },
+    "all_listings": {
+      "no_photo": 0.0227,
+      "under_3_photos": 0.3958,
+      "under_20_words": 0.231,
+      "precision_long_stay": 0.2799
+    }
+  },
+  "eligibility": {
+    "rule": "3+ photos and 20+ description words",
+    "share_of_listings": 0.4968,
+    "share_of_long_stayers": 0.4236,
+    "long_stay_rate_eligible": 0.2387,
+    "long_stay_rate_not_eligible": 0.3207
+  },
+  "mean_p_long": {
+    "full": 0.288,
+    "need": 0.2413,
+    "observed": 0.2799
+  },
+  "reference_presentation_per_fold": [
+    {
+      "PhotoAmt": 5.0,
+      "VideoAmt": 0.0,
+      "has_name": 1.0,
+      "name_len": 7.0,
+      "desc_len": 355.0,
+      "desc_words": 65.5,
+      "txt_ev": 2.5341,
+      "txt_long": 0.2794,
+      "appeal": 37.4479
+    },
+    {
+      "PhotoAmt": 5.0,
+      "VideoAmt": 0.0,
+      "has_name": 1.0,
+      "name_len": 7.0,
+      "desc_len": 345.0,
+      "desc_words": 63.0,
+      "txt_ev": 2.5088,
+      "txt_long": 0.2815,
+      "appeal": 37.3292
+    },
+    {
+      "PhotoAmt": 5.0,
+      "VideoAmt": 0.0,
+      "has_name": 1.0,
+      "name_len": 7.0,
+      "desc_len": 339.0,
+      "desc_words": 63.0,
+      "txt_ev": 2.5166,
+      "txt_long": 0.2839,
+      "appeal": 37.3517
+    },
+    {
+      "PhotoAmt": 5.0,
+      "VideoAmt": 0.0,
+      "has_name": 1.0,
+      "name_len": 7.0,
+      "desc_len": 349.0,
+      "desc_words": 64.0,
+      "txt_ev": 2.507,
+      "txt_long": 0.2743,
+      "appeal": 37.325
+    },
+    {
+      "PhotoAmt": 5.0,
+      "VideoAmt": 0.0,
+      "has_name": 1.0,
+      "name_len": 7.0,
+      "desc_len": 350.0,
+      "desc_words": 65.0,
+      "txt_ev": 2.4983,
+      "txt_long": 0.2739,
+      "appeal": 37.4019
+    }
+  ],
+  "presentation_fields": [
+    "PhotoAmt",
+    "VideoAmt",
+    "has_name",
+    "name_len",
+    "desc_len",
+    "desc_words",
+    "txt_ev",
+    "txt_long",
+    "appeal"
+  ],
+  "note": "Uncalibrated LightGBM probabilities, out-of-fold. Need ranks pets; the deployed app applies the calibrator to both scores."
+}

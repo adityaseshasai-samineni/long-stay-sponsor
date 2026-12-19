@@ -1,0 +1,290 @@
+/* Long-Stay Sponsor: listing assistant.
+   One memorable object (the kennel card); everything else is a quiet clinic form.
+   Interaction follows Apple's fluid-interface principles (.agents/skills/apple-design):
+   instant press feedback, no artificial delays, a draggable spring sheet on phones,
+   translucent chrome, size-specific type, and reduced-motion/transparency/contrast modes. */
+:root {
+  --paper: #eef3f0;      /* clinic mint-grey */
+  --sheet: #fbfcfb;      /* card stock */
+  --ink: #1d2b2a;        /* deep teal ink */
+  --ink-2: #4d5e5b;      /* secondary text */
+  --rule: #c9d3ce;
+  --action: #2f6f5e;     /* buttons, focus, selected options */
+  --action-ink: #ffffff;
+  --tag: #f2c14e;        /* kennel-tag yellow */
+  --long: #8e3b5f;       /* long-wait plum */
+  /* sequential plum ramp for the wait bar: short waits light -> long waits dark */
+  --w0: #f3e4eb; --w1: #e2bccd; --w2: #c98aa6; --w3: #a95a7e; --w4: #7a2e50;
+  --material: rgba(251, 252, 251, 0.72);
+  --radius-s: 8px;
+  --radius-l: 16px;
+  /* System font first: SF on Apple devices (optical sizes + tracking tables built in),
+     Segoe/Roboto elsewhere, and nothing to download. */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  /* type scale (1.2 ratio from 17px) with size-specific leading and tracking */
+  --t-sm: 0.833rem; --t-base: 1.0625rem; --t-md: 1.275rem; --t-lg: 1.53rem; --t-xl: 2.2rem; --t-xxl: 3.1rem;
+  --press: transform 100ms ease-out;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--t-base);
+  line-height: 1.5;
+  letter-spacing: 0;
+  font-optical-sizing: auto;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea, label { touch-action: manipulation; } /* no 300 ms tap delay */
+h1, h2, h3, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* small text: a hair of positive tracking; large text: negative (see the headings) */
+.hint, .goal-range, .goal-note, .note, .privacy, .foot, .wait-line, .kennel-card h3 { letter-spacing: 0.01em; }
+
+/* ------------------------------------------------------------ masthead */
+.masthead { max-width: 1180px; margin: 0 auto; padding: 2.5rem 1.5rem 1.5rem; }
+.brand { font-weight: 600; color: var(--action); }
+.masthead h1 { font-size: var(--t-xxl); font-weight: 700; line-height: 1.05; letter-spacing: -0.025em; margin: 0.35rem 0 0.8rem; }
+.lede { max-width: 62ch; font-size: var(--t-md); line-height: 1.42; letter-spacing: -0.005em; }
+.privacy { margin-top: 0.8rem; color: var(--ink-2); font-size: var(--t-sm); }
+
+/* language switcher: native names, so each reader finds their own language */
+.mast-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.lang { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.lang-label { font-size: var(--t-sm); color: var(--ink-2); }
+.lang .seg span { min-height: 2.5rem; padding: 0.35rem 0.85rem; line-height: 1.75rem; font-size: var(--t-sm); }
+
+/* per-script type: system fonts that ship with phones, so nothing extra downloads */
+:lang(zh) body, body:lang(zh) { font-family: system-ui, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+:lang(ta) body, body:lang(ta) { font-family: "Noto Sans Tamil", "Tamil Sangam MN", "Nirmala UI", "Latha", system-ui, sans-serif; line-height: 1.65; }
+/* tracking is for Latin type: Chinese and Tamil keep their natural spacing */
+:lang(zh) *, :lang(ta) * { letter-spacing: 0 !important; }
+:lang(ta) .masthead h1, :lang(ta) .card-name, :lang(ta) .wait-headline { line-height: 1.3; }
+:lang(ta) .masthead h1 { font-size: var(--t-xl); }
+/* Tamil words are long: one step down for the big card text, and break only between words */
+:lang(ta) .card-name { font-size: var(--t-lg); overflow-wrap: break-word; }
+:lang(ta) .wait-headline { font-size: var(--t-md); }
+:lang(ta) .goal-figure { font-size: var(--t-xl); }
+
+/* ------------------------------------------------------------ layout */
+.layout {
+  max-width: 1180px; margin: 0 auto; padding: 0 1.5rem 4rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 3rem; align-items: start;
+}
+.card-wrap { position: sticky; top: 1.25rem; }
+.card-toggle, .sheet-scrim { display: none; }
+
+/* ------------------------------------------------------------ form */
+.form-section { padding: 1.75rem 0; border-top: 2px solid var(--ink); }
+.form-section:first-child { padding-top: 0.75rem; }
+.form-section h2 { font-size: var(--t-lg); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; margin-bottom: 1.1rem; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1.5rem; }
+.field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; border: 0; padding: 0; margin: 0; }
+.field.wide, .field.segmented, .field.colors { grid-column: 1 / -1; }
+.field > label, .field > legend { font-weight: 600; padding: 0; }
+.hint { color: var(--ink-2); font-size: var(--t-sm); line-height: 1.4; }
+
+input[type="text"], input[type="number"], select, textarea {
+  font: inherit; color: var(--ink); background: var(--sheet);
+  border: 1.5px solid var(--rule); border-radius: var(--radius-s);
+  padding: 0.6rem 0.7rem; width: 100%; min-height: 2.75rem;
+  transition: border-color 120ms ease-out;
+}
+input:hover, select:hover, textarea:hover { border-color: var(--ink-2); }
+input:focus, select:focus, textarea:focus { border-color: var(--action); }
+textarea { resize: vertical; line-height: 1.5; }
+.num-row { display: flex; align-items: center; gap: 0.75rem; }
+.num-row input { max-width: 8rem; }
+.age-words { color: var(--ink-2); }
+.color-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+
+/* segmented choices: real radio inputs; feedback on press, not on release */
+.seg-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.seg { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span {
+  display: inline-block; padding: 0.5rem 0.95rem; min-height: 2.75rem; line-height: 1.7rem;
+  border: 1.5px solid var(--rule); border-radius: 999px; background: var(--sheet);
+  transition: var(--press), background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.seg input:hover + span { border-color: var(--ink-2); }
+.seg:active span { transform: scale(0.96); }
+.seg input:checked + span { background: var(--action); border-color: var(--action); color: var(--action-ink); font-weight: 600; }
+.seg input:focus-visible + span { outline: 3px solid var(--action); outline-offset: 2px; }
+
+/* photos */
+.photo-drop {
+  display: flex; flex-direction: column; gap: 0.2rem; padding: 1.1rem 1.2rem;
+  border: 2px dashed var(--action); border-radius: var(--radius-s); background: var(--sheet);
+  cursor: pointer; transition: var(--press);
+}
+.photo-drop:active { transform: scale(0.985); }
+.photo-drop strong { color: var(--action); }
+.photo-drop span { color: var(--ink-2); font-size: var(--t-sm); }
+.field:has(input[type="file"]:focus-visible) .photo-drop { outline: 3px solid var(--action); outline-offset: 2px; }
+.photo-list { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
+.photo { display: flex; flex-direction: column; gap: 0.4rem; }
+.photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); border: 3px solid transparent; }
+.photo.best img { border-color: var(--tag); }
+.photo-score { font-weight: 600; font-variant-numeric: tabular-nums; }
+.photo-tag { font-size: var(--t-sm); color: var(--action); font-weight: 600; }
+.photo-tip { font-size: var(--t-sm); color: var(--long); }
+.link {
+  font: inherit; font-size: var(--t-sm); background: none; border: 0; padding: 0.2rem 0;
+  color: var(--action); text-decoration: underline; cursor: pointer; text-align: left; min-height: 1.75rem;
+  transition: opacity 100ms ease-out;
+}
+.link:active { opacity: 0.55; }
+.link.quiet { color: var(--ink-2); }
+.undo { margin-top: 0.75rem; font-size: var(--t-sm); color: var(--ink-2); }
+
+/* ------------------------------------------------------------ kennel card */
+.kennel-card {
+  background: var(--sheet); border-radius: var(--radius-l); border: 1px solid var(--rule);
+  box-shadow: 0 1px 0 var(--rule), 0 18px 40px -28px rgba(29, 43, 42, 0.55);
+  overflow: hidden auto; max-height: calc(100vh - 2.5rem); overscroll-behavior: contain;
+}
+.kennel-card section { padding: 1.1rem 1.4rem; border-top: 1px dashed var(--rule); }
+.kennel-card h3 { font-size: var(--t-sm); color: var(--ink-2); font-weight: 600; margin-bottom: 0.35rem; }
+.loading, .error { padding: 1.5rem; }
+.error { color: var(--long); }
+
+.card-head {
+  position: relative; display: flex; gap: 1rem; align-items: center;
+  padding: 1.4rem 1.4rem 1.2rem 3.1rem; background: var(--tag);
+  transition: background-color 240ms ease-out, color 240ms ease-out;
+}
+.card-head.band-long { background: var(--long); color: #fff; }
+.punch { /* the hole the card hangs from */
+  position: absolute; left: 1.05rem; top: 50%; width: 1.05rem; height: 1.05rem; margin-top: -0.52rem;
+  border-radius: 50%; background: var(--paper); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.card-photo { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-s); object-fit: cover; flex: none; border: 2px solid var(--sheet); }
+.card-id { min-width: 0; }
+.card-name { font-size: var(--t-xl); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.card-sub { margin-top: 0.3rem; }
+.card-flag { margin-top: 0.5rem; font-size: var(--t-sm); font-weight: 600; letter-spacing: 0.01em; }
+
+.wait-headline { font-size: var(--t-lg); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+.wait-line { margin-top: 0.35rem; color: var(--ink-2); font-size: var(--t-sm); line-height: 1.4; }
+.wait-note { margin-top: 0.35rem; color: var(--ink-3, var(--ink-2)); font-size: var(--t-xs, 0.78rem); line-height: 1.4; }
+.photo-effect { margin-top: 0.5rem; }
+.wait-bar { display: flex; gap: 2px; height: 14px; margin-top: 0.9rem; }
+.wait-bar span { flex-basis: 0; min-width: 2px; }
+.wait-bar span:first-child { border-radius: 4px 0 0 4px; }
+.wait-bar span:last-child { border-radius: 0 4px 4px 0; }
+.seg-0 { background: var(--w0); } .seg-1 { background: var(--w1); } .seg-2 { background: var(--w2); }
+.seg-3 { background: var(--w3); } .seg-4 { background: var(--w4); }
+.wait-legend { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; margin: 0.5rem 0 0; font-size: 0.78rem; line-height: 1.25; letter-spacing: 0.01em; }
+.wl { display: flex; flex-direction: column; }
+.wl dt { color: var(--ink-2); white-space: nowrap; }
+.wl dt::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; margin-right: 0.25rem; vertical-align: 0; }
+.wl-0 dt::before { background: var(--w0); outline: 1px solid var(--rule); } .wl-1 dt::before { background: var(--w1); }
+.wl-2 dt::before { background: var(--w2); } .wl-3 dt::before { background: var(--w3); } .wl-4 dt::before { background: var(--w4); }
+.wl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.goal-figure { font-size: var(--t-xxl); font-weight: 700; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.goal-range, .goal-note, .note { margin-top: 0.4rem; color: var(--ink-2); font-size: var(--t-sm); line-height: 1.4; }
+.goal-items { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: var(--t-sm); }
+.goal-items th { text-align: left; font-weight: 400; padding: 0.3rem 0; border-bottom: 1px solid var(--rule); }
+.goal-items td { text-align: right; padding: 0.3rem 0 0.3rem 0.5rem; border-bottom: 1px solid var(--rule); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.sponsor-line { font-weight: 600; line-height: 1.35; }
+.card-share { display: flex; flex-direction: column; gap: 0.45rem; }
+.share-button {
+  display: flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: 0.6rem 1rem;
+  border-radius: 999px; background: var(--action); color: var(--action-ink); font-weight: 600;
+  text-decoration: none; transition: var(--press), background-color 120ms ease-out;
+}
+.share-button:hover { background: #275f50; }
+.share-button:active { transform: scale(0.97); }
+.card-head.band-none { background: var(--rule); }
+.foot-translation:empty { display: none; }
+.foot-translation { font-weight: 600; margin-bottom: 0.5rem; }
+.card-help ul, .card-tips ul { list-style: none; padding: 0; margin: 0; }
+.card-help li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; border-bottom: 1px solid var(--rule); }
+.delta { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card-tips li { padding: 0.3rem 0 0.3rem 1rem; position: relative; font-size: var(--t-sm); line-height: 1.45; }
+.card-tips li::before { content: ""; position: absolute; left: 0; top: 0.85rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--tag); }
+
+/* ------------------------------------------------------------ footer */
+.foot { max-width: 1180px; margin: 0 auto; padding: 2rem 1.5rem 3rem; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: var(--t-sm); }
+.foot p { max-width: 80ch; }
+
+/* ------------------------------------------------------------ small screens:
+   the card is a bottom sheet. Its bar is a translucent material the form scrolls
+   under; colour sits on a solid chip. Drag, flick or tap to open (ui/sheet.js). */
+@media (max-width: 900px) {
+  .masthead h1 { font-size: var(--t-xl); letter-spacing: -0.02em; }
+  .lede { font-size: var(--t-base); }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 7rem; }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+
+  .card-wrap { position: static; }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    height: min(88vh, 46rem);
+    display: flex; flex-direction: column;
+    background: var(--material);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    /* a soft edge where floating chrome meets content, instead of a hard divider */
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.6) inset, 0 -10px 30px -18px rgba(29, 43, 42, 0.45);
+    will-change: transform;
+  }
+  .sheet.is-open { background: rgba(251, 252, 251, 0.94); }
+  .card-toggle {
+    display: flex; flex-direction: column; align-items: stretch; gap: 0.55rem;
+    width: 100%; flex: none; cursor: grab;
+    font: inherit; text-align: left; color: var(--ink);
+    padding: 0.5rem 1.25rem 0.95rem; border: 0; background: transparent;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .sheet.is-pressed .card-toggle { cursor: grabbing; }
+  .grabber { align-self: center; width: 2.4rem; height: 0.32rem; border-radius: 999px; background: rgba(29, 43, 42, 0.28); transition: var(--press), background-color 100ms; }
+  .sheet.is-pressed .grabber { transform: scaleX(1.15); background: rgba(29, 43, 42, 0.45); }
+  .card-toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem 0.75rem; flex-wrap: wrap; }
+  .band-chip {
+    display: inline-block; padding: 0.35rem 0.75rem; border-radius: 1rem; line-height: 1.35;
+    background: var(--rule); color: var(--ink); font-weight: 600; font-size: var(--t-sm); letter-spacing: 0.01em;
+    transition: background-color 240ms ease-out, color 240ms ease-out;
+  }
+  .card-toggle[data-band] .band-chip { background: var(--tag); }
+  .card-toggle[data-band="long"] .band-chip { background: var(--long); color: #fff; }
+  .card-toggle-goal { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .kennel-card {
+    flex: 1; max-height: none; min-height: 0; margin: 0 0.75rem; overflow-y: auto;
+    border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: none;
+    padding-bottom: env(safe-area-inset-bottom);
+    touch-action: pan-y;
+  }
+  .sheet-scrim {
+    display: block; position: fixed; inset: 0; z-index: 15;
+    background: rgba(29, 43, 42, 0.32); opacity: 0; pointer-events: none;
+  }
+}
+
+/* ------------------------------------------------------------ preferences */
+@media (prefers-reduced-motion: no-preference) {
+  .wait-bar span { transition: flex-grow 320ms cubic-bezier(0.25, 1, 0.5, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg span, .photo-drop, .grabber, .link, .share-button { transition: none; }
+  .seg:active span, .photo-drop:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sheet, .sheet.is-open { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --rule: #6b7a77; --ink-2: #2b3a38; }
+  .sheet { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 2px solid var(--ink); }
+  .kennel-card { border: 2px solid var(--ink); }
+}

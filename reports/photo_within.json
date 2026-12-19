@@ -1,0 +1,107 @@
+{
+  "outcome": "still waiting after 100 days, percentage points per 1 SD of the signal",
+  "n_listings": 14652,
+  "n_rescuers_within": 1767,
+  "results": {
+    "appeal alone": {
+      "appeal": {
+        "within_pp": -5.14,
+        "within_ci": [
+          -6.38,
+          -3.91
+        ],
+        "naive_pp": -8.48,
+        "naive_ci": [
+          -9.62,
+          -7.34
+        ]
+      }
+    },
+    "all signals": {
+      "appeal": {
+        "within_pp": -4.85,
+        "within_ci": [
+          -6.0,
+          -3.7
+        ],
+        "naive_pp": -8.12,
+        "naive_ci": [
+          -9.22,
+          -7.03
+        ]
+      },
+      "brightness": {
+        "within_pp": 0.59,
+        "within_ci": [
+          -0.22,
+          1.4
+        ],
+        "naive_pp": -0.27,
+        "naive_ci": [
+          -1.11,
+          0.57
+        ]
+      },
+      "contrast": {
+        "within_pp": -0.96,
+        "within_ci": [
+          -1.86,
+          -0.06
+        ],
+        "naive_pp": -0.62,
+        "naive_ci": [
+          -1.53,
+          0.3
+        ]
+      },
+      "sharpness": {
+        "within_pp": 2.52,
+        "within_ci": [
+          1.44,
+          3.61
+        ],
+        "naive_pp": 1.81,
+        "naive_ci": [
+          0.78,
+          2.84
+        ]
+      },
+      "colorfulness": {
+        "within_pp": -0.77,
+        "within_ci": [
+          -1.51,
+          -0.04
+        ],
+        "naive_pp": -1.2,
+        "naive_ci": [
+          -2.06,
+          -0.34
+        ]
+      },
+      "aspect": {
+        "within_pp": -2.63,
+        "within_ci": [
+          -3.75,
+          -1.51
+        ],
+        "naive_pp": -2.22,
+        "naive_ci": [
+          -3.39,
+          -1.05
+        ]
+      },
+      "megapixels": {
+        "within_pp": 3.79,
+        "within_ci": [
+          2.36,
+          5.22
+        ],
+        "naive_pp": 3.08,
+        "naive_ci": [
+          1.81,
+          4.35
+        ]
+      }
+    }
+  }
+}

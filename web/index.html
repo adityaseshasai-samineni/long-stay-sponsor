@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#eef3f0" />
+    <title>Long-Stay Sponsor</title>
+    <meta name="description" content="Sponsor the food and vet care of a shelter pet that is likely to wait months for a home. Demo: payments are simulated." />
+  </head>
+  <body class="donor">
+    <header class="masthead donor-mast">
+      <div class="mast-top">
+        <a class="brand" href="#/" data-i18n="mast.brand">Long-Stay Sponsor</a>
+        <div id="lang" class="lang"></div>
+      </div>
+      <p class="demo-banner" data-i18n="demo.banner"></p>
+      <nav class="tabbar" aria-label="Main" data-i18n-aria="nav.aria">
+        <a href="#/" data-tab="pets"><span class="tab-dot" aria-hidden="true"></span><span data-i18n="nav.pets"></span></a>
+        <a href="#/sponsoring" data-tab="sponsoring"><span class="tab-dot" aria-hidden="true"></span><span data-i18n="nav.sponsoring"></span></a>
+        <a href="assistant.html" data-tab="list"><span class="tab-dot" aria-hidden="true"></span><span data-i18n="nav.list"></span></a>
+      </nav>
+    </header>
+    <main id="view" class="donor-view" tabindex="-1"></main>
+    <dialog id="checkout" class="checkout" aria-labelledby="checkout-title"></dialog>
+    <footer class="foot">
+      <p class="foot-translation" data-i18n="foot.translation"></p>
+      <p data-i18n="donor.foot"></p>
+      <p><a href="#/how" data-i18n="how.link"></a></p>
+    </footer>
+    <script type="module" src="/src/donor/main.js"></script>
+  </body>
+</html>

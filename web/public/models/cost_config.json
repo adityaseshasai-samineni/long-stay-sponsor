@@ -1,0 +1,223 @@
+{
+ "currency": "MYR",
+ "days_per_month": 30.4,
+ "notes": "Every number below is either quoted from a source or marked as an assumption. Shelter per-animal-day figures are our division of published monthly totals by published animal counts. Researched 2026-12-16.",
+ "sources": {
+  "spca_spay": {
+   "title": "SPCA Selangor: Spay & Neuter (low-cost programme, Ampang Jaya)",
+   "url": "https://www.spca.org.my/what-we-do/spay-neuter/",
+   "date": "page timestamp 2022-11-30; prices 'subject to change'",
+   "quotes": [
+    "RM120 Spaying/neutering for cats",
+    "RM180 Spaying/neutering for dogs",
+    "RM50 Vaccination",
+    "RM5 Deworming"
+   ]
+  },
+  "spca_adopt": {
+   "title": "SPCA Selangor: Adopt",
+   "url": "https://www.spca.org.my/what-you-can-do-to-help/adopt/",
+   "date": "page timestamp 2024-08-20",
+   "quotes": [
+    "RM350 For Dogs (inclusive of 3 vaccinations, deworming, and compulsory neutering)",
+    "RM280 For Cats (inclusive of first vaccination, deworming, compulsory neutering, and a cat carrier)"
+   ]
+  },
+  "fmt_sp_spca_2026": {
+   "title": "FMT: How Penang animal shelter with 'no-kill' policy cares for 1,700 strays (Seberang Perai SPCA)",
+   "url": "https://www.freemalaysiatoday.com/category/nation/2026/07/27/how-penang-animal-shelter-with-no-kill-policy-cares-for-1700-strays",
+   "date": "2026-07-27",
+   "quotes": [
+    "1,400 dogs and 350 cats",
+    "about RM75,000 a month on food",
+    "medication costs about RM10,000, and up to RM30,000",
+    "monthly operational costs could reach up to RM120,000"
+   ],
+   "derived_per_animal_day": {
+    "food": 1.41,
+    "medication_low": 0.19,
+    "medication_high": 0.56,
+    "total": 2.26
+   }
+  },
+  "hope_jb": {
+   "title": "HOPE (Homeless & Orphan Pets Exist), Pekan Nanas, Johor",
+   "url": "https://www.hopejb.org.my/",
+   "date": "undated page, footer 2026",
+   "quotes": [
+    "over 2000 homeless cats and dogs",
+    "over RM140k per month for the expense of food itself",
+    "approximately RM20k - RM30k on medical bills"
+   ],
+   "derived_per_animal_day": {
+    "food": 2.3,
+    "medical_low": 0.33,
+    "medical_high": 0.49
+   }
+  },
+  "save_the_strays": {
+   "title": "Save The Strays Team, Batu Pahat, Johor",
+   "url": "https://www.savethestraysteam.org/",
+   "date": "undated page, footer 2026",
+   "quotes": [
+    "390+ dogs and cats",
+    "~RM 11,000 / month (Monthly Feeding Cost)",
+    "Monthly operating needs remain above RM 40k"
+   ],
+   "derived_per_animal_day": {
+    "food": 0.93,
+    "total": 3.37
+   }
+  },
+  "doktorhaiwan_kl": {
+   "title": "Doktor Haiwan: estimated veterinary prices, Kuala Lumpur 2026 (generic price guide, low confidence)",
+   "url": "https://doktorhaiwan.com.my/veterinary-services-kuala-lumpur-en/",
+   "date": "last updated 2026-06-20",
+   "quotes": [
+    "Consultation 35 - 80",
+    "Cat Vaccination (FVRCP + Rabies) 50 - 120",
+    "Dog Vaccination (DHPPiL + Rabies) 50 - 100",
+    "Cat Spay/Neuter 150 - 400",
+    "Dog Spay/Neuter 200 - 600",
+    "Deworming 10 - 50"
+   ]
+  },
+  "malaysia4u_pets": {
+   "title": "Malaysia4U: Malaysia Pet Ownership Guide 2026 (generic guide, low confidence)",
+   "url": "https://malaysia4u.com/pets-guide",
+   "date": "updated 2026-09-16",
+   "quotes": [
+    "Consultation 50-120",
+    "Hospitalisation (per day) 80-300",
+    "X-rays 150-400",
+    "Spay (cat / small dog / large dog) 250 / 350 / 500-1,200"
+   ]
+  }
+ },
+ "daily_care": {
+  "description": "Per animal-day for an average shelter animal (mostly medium dogs at Seberang Perai SPCA). Central = Seberang Perai SPCA, the only source with exact animal counts; low/high = range across shelters.",
+  "food": {
+   "low": 0.93,
+   "central": 1.41,
+   "high": 2.3,
+   "sources": [
+    "fmt_sp_spca_2026",
+    "save_the_strays",
+    "hope_jb"
+   ]
+  },
+  "routine_medical": {
+   "low": 0.19,
+   "central": 0.37,
+   "high": 0.56,
+   "sources": [
+    "fmt_sp_spca_2026",
+    "hope_jb"
+   ]
+  },
+  "overhead_optional": {
+   "low": 0.48,
+   "central": 0.48,
+   "high": 2.44,
+   "sources": [
+    "fmt_sp_spca_2026",
+    "save_the_strays"
+   ],
+   "description": "Staff, rent, water etc. = total minus food minus medication. Off by default; a shelter can opt in."
+  }
+ },
+ "food_multiplier": {
+  "description": "ASSUMPTION. Relative food cost vs the average shelter animal (taken as a medium dog), roughly following metabolic body weight (weight^0.75). Keys: species, MaturitySize (1 small, 2 medium, 3 large, 4 extra large).",
+  "dog": {
+   "1": 0.6,
+   "2": 1.0,
+   "3": 1.6,
+   "4": 2.2
+  },
+  "cat": {
+   "1": 0.5,
+   "2": 0.6,
+   "3": 0.7,
+   "4": 0.8
+  }
+ },
+ "one_off": {
+  "description": "One-off items still needed, from the listing's Vaccinated/Dewormed/Sterilized/Health fields. Tiers: 'shelter' = SPCA Selangor low-cost rates (default); 'private' = private clinic, from generic price guides (low confidence).",
+  "vaccination_doses": {
+   "dog": 3,
+   "cat": 2,
+   "note": "dog: SPCA adoption bundle includes 3 vaccinations. cat: ASSUMPTION of 2 (SPCA bundle includes the first only)."
+  },
+  "shelter": {
+   "vaccination_per_dose": {
+    "value": 50,
+    "source": "spca_spay"
+   },
+   "deworming": {
+    "value": 5,
+    "source": "spca_spay"
+   },
+   "sterilisation": {
+    "dog": 180,
+    "cat": 120,
+    "source": "spca_spay"
+   },
+   "minor_injury": {
+    "value": 100,
+    "low": 50,
+    "high": 200,
+    "source": "ASSUMPTION: about one consultation + medication (consultation 35-120 in doktorhaiwan_kl / malaysia4u_pets)"
+   },
+   "serious_injury": {
+    "value": 800,
+    "low": 300,
+    "high": 2000,
+    "source": "ASSUMPTION: consultation + X-ray + 2-4 days hospitalisation (malaysia4u_pets ranges)"
+   }
+  },
+  "private": {
+   "vaccination_per_dose": {
+    "value": 75,
+    "source": "doktorhaiwan_kl course prices (50-120) / dose; low confidence"
+   },
+   "deworming": {
+    "value": 30,
+    "source": "doktorhaiwan_kl 10-50; low confidence"
+   },
+   "sterilisation": {
+    "dog": 400,
+    "cat": 275,
+    "source": "midpoints of doktorhaiwan_kl ranges; low confidence"
+   },
+   "minor_injury": {
+    "value": 150,
+    "low": 80,
+    "high": 300,
+    "source": "ASSUMPTION"
+   },
+   "serious_injury": {
+    "value": 1200,
+    "low": 500,
+    "high": 3000,
+    "source": "ASSUMPTION"
+   }
+  },
+  "unsure_weight": 0.5,
+  "sterilise_from_age_months": 6
+ },
+ "rescuer_rho": {
+  "size_buckets_from": [
+   2,
+   10,
+   30,
+   100
+  ],
+  "rho": [
+   0.3671,
+   0.1775,
+   0.1223,
+   0.0765
+  ],
+  "note": "Within-rescuer correlation of care-day errors by rescuer size, estimated on out-of-fold predictions (reports/cost_model.json)."
+ }
+}

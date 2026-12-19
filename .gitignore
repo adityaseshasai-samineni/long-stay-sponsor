@@ -1,0 +1,24 @@
+/data/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+node_modules/
+dist/
+*.onnx
+# the shipped browser models are small and needed by the static build
+!web/public/models/*.onnx
+.env
+kaggle.json
+/artifacts/
+
+
+# competition photos and per-listing scores: not for republishing
+web/public/demo/
+ml/data/
+
+# local Claude/agent settings
+
+# agent tooling (third-party skills), not part of the product
+.agents/
+.claude/
+skills-lock.json

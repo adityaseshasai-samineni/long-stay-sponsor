@@ -1,0 +1,178 @@
+{
+  "prior": {
+    "description": "Always predict the training class mix",
+    "deployable": true,
+    "mean": {
+      "qwk_argmax": 0.0,
+      "qwk_ev": 0.0,
+      "logloss": 1.4654,
+      "auc_long_stay": 0.5,
+      "brier_long_stay": 0.2016,
+      "ece_long_stay": NaN,
+      "mean_bias_long_stay": -0.0
+    },
+    "std": {
+      "qwk_argmax": 0.0,
+      "qwk_ev": 0.0,
+      "logloss": 0.0006,
+      "auc_long_stay": 0.0,
+      "brier_long_stay": 0.0001,
+      "ece_long_stay": NaN,
+      "mean_bias_long_stay": 0.0004
+    }
+  },
+  "rules": {
+    "description": "Class mix per species x age band x photo-count band",
+    "deployable": true,
+    "mean": {
+      "qwk_argmax": 0.2214,
+      "qwk_ev": 0.2345,
+      "logloss": 1.4163,
+      "auc_long_stay": 0.6702,
+      "brier_long_stay": 0.187,
+      "ece_long_stay": 0.024,
+      "mean_bias_long_stay": -0.0041
+    },
+    "std": {
+      "qwk_argmax": 0.0177,
+      "qwk_ev": 0.0158,
+      "logloss": 0.0026,
+      "auc_long_stay": 0.0075,
+      "brier_long_stay": 0.0013,
+      "ece_long_stay": 0.007,
+      "mean_bias_long_stay": 0.0094
+    }
+  },
+  "logreg": {
+    "description": "Logistic regression: one-hot + scaled numerics + TF-IDF",
+    "deployable": true,
+    "mean": {
+      "qwk_argmax": 0.3159,
+      "qwk_ev": 0.3645,
+      "logloss": 1.3772,
+      "auc_long_stay": 0.7438,
+      "brier_long_stay": 0.1714,
+      "ece_long_stay": 0.031,
+      "mean_bias_long_stay": 0.0094
+    },
+    "std": {
+      "qwk_argmax": 0.0331,
+      "qwk_ev": 0.0358,
+      "logloss": 0.0242,
+      "auc_long_stay": 0.0276,
+      "brier_long_stay": 0.0076,
+      "ece_long_stay": 0.0098,
+      "mean_bias_long_stay": 0.0232
+    }
+  },
+  "lgbm_tab": {
+    "description": "LightGBM, tabular features",
+    "deployable": true,
+    "mean": {
+      "qwk_argmax": 0.3188,
+      "qwk_ev": 0.373,
+      "logloss": 1.368,
+      "auc_long_stay": 0.7477,
+      "brier_long_stay": 0.1701,
+      "ece_long_stay": 0.0341,
+      "mean_bias_long_stay": 0.012
+    },
+    "std": {
+      "qwk_argmax": 0.0232,
+      "qwk_ev": 0.0198,
+      "logloss": 0.0114,
+      "auc_long_stay": 0.0114,
+      "brier_long_stay": 0.003,
+      "ece_long_stay": 0.0106,
+      "mean_bias_long_stay": 0.0218
+    }
+  },
+  "lgbm_tab_text": {
+    "description": "LightGBM, tabular + description TF-IDF->SVD(32)",
+    "deployable": true,
+    "mean": {
+      "qwk_argmax": 0.3096,
+      "qwk_ev": 0.3646,
+      "logloss": 1.378,
+      "auc_long_stay": 0.7477,
+      "brier_long_stay": 0.1706,
+      "ece_long_stay": 0.035,
+      "mean_bias_long_stay": 0.0149
+    },
+    "std": {
+      "qwk_argmax": 0.0234,
+      "qwk_ev": 0.0195,
+      "logloss": 0.0126,
+      "auc_long_stay": 0.0116,
+      "brier_long_stay": 0.0028,
+      "ece_long_stay": 0.0105,
+      "mean_bias_long_stay": 0.018
+    }
+  },
+  "lgbm_tab_text_nocat": {
+    "description": "Same, breed/state as plain numbers (ONNX fallback)",
+    "deployable": true,
+    "mean": {
+      "qwk_argmax": 0.3021,
+      "qwk_ev": 0.3559,
+      "logloss": 1.3776,
+      "auc_long_stay": 0.7443,
+      "brier_long_stay": 0.1718,
+      "ece_long_stay": 0.0332,
+      "mean_bias_long_stay": 0.0131
+    },
+    "std": {
+      "qwk_argmax": 0.0143,
+      "qwk_ev": 0.0151,
+      "logloss": 0.0085,
+      "auc_long_stay": 0.0072,
+      "brier_long_stay": 0.0021,
+      "ece_long_stay": 0.0114,
+      "mean_bias_long_stay": 0.0162
+    }
+  },
+  "lgbm_+rescuer": {
+    "description": "+ rescuer listing count",
+    "deployable": true,
+    "mean": {
+      "qwk_argmax": 0.3256,
+      "qwk_ev": 0.3807,
+      "logloss": 1.3555,
+      "auc_long_stay": 0.7686,
+      "brier_long_stay": 0.1654,
+      "ece_long_stay": 0.0343,
+      "mean_bias_long_stay": 0.0047
+    },
+    "std": {
+      "qwk_argmax": 0.0193,
+      "qwk_ev": 0.0126,
+      "logloss": 0.0092,
+      "auc_long_stay": 0.0092,
+      "brier_long_stay": 0.0022,
+      "ece_long_stay": 0.0159,
+      "mean_bias_long_stay": 0.0152
+    }
+  },
+  "lgbm_+metadata": {
+    "description": "+ Google Vision/NLP metadata (not computable in browser)",
+    "deployable": false,
+    "mean": {
+      "qwk_argmax": 0.3106,
+      "qwk_ev": 0.368,
+      "logloss": 1.3729,
+      "auc_long_stay": 0.7487,
+      "brier_long_stay": 0.1705,
+      "ece_long_stay": 0.0366,
+      "mean_bias_long_stay": 0.0146
+    },
+    "std": {
+      "qwk_argmax": 0.0251,
+      "qwk_ev": 0.013,
+      "logloss": 0.0123,
+      "auc_long_stay": 0.0128,
+      "brier_long_stay": 0.0033,
+      "ece_long_stay": 0.0091,
+      "mean_bias_long_stay": 0.0181
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "longstay-sponsor-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/precompute_catalog.mjs && vite build",
+    "catalog": "node scripts/precompute_catalog.mjs",
+    "preview": "vite preview",
+    "parity": "node scripts/parity.mjs",
+    "parity:photo": "node scripts/photo_parity.mjs",
+    "i18n:check": "node scripts/i18n_check.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-web": "^1.31.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

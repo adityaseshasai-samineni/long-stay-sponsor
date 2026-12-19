@@ -1,0 +1,97 @@
+# Long-Stay Sponsor
+
+Some pets on PetFinder.my are adopted in days. More than a quarter are still waiting after
+100 days. **Long-Stay Sponsor** predicts which pets are likely to wait, turns that into a
+costed goal in ringgit, and shows donors the pets that need a sponsor most.
+
+Built for the Kaggle hackathon [PetFinder.my - AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good).
+
+**Live demo:** https://adityaseshasai-samineni.github.io/long-stay-sponsor/ ([listing assistant](https://adityaseshasai-samineni.github.io/long-stay-sponsor/assistant.html))
+
+> Work in progress. Payments are simulated and no money moves. Every pet, sponsor and gift in
+> the demo is invented, because the competition data can't be republished. The predicted waits,
+> need scores and goals are real model output.
+
+## What it does
+
+- **For donors:** a feed ranked by need, a page per pet with an itemised 30-day goal, a sandbox
+  checkout (DuitNow QR, FPX, Touch 'n Go, card), and a page on how money would reach the pet.
+- **For rescuers:** a listing assistant that estimates the wait and the cost of care as they
+  type, scores cover photos, and suggests only changes the evidence supports. The models run in the
+  browser, so nothing typed or uploaded leaves the device.
+- **Languages:** English, Bahasa Melayu, 中文 and தமிழ். The translations were written with an AI model and
+  still need a native speaker's review.
+
+## How well the model does
+
+14,993 past listings, 5-fold cross-validation with folds grouped by rescuer:
+
+| Model | AUC for 100+ days | QWK | Log loss |
+|---|---|---|---|
+| Class mix | 0.500 | 0.000 | 1.465 |
+| Rule table | 0.670 | 0.235 | 1.416 |
+| Logistic regression | 0.744 | 0.364 | 1.377 |
+| LightGBM | 0.750 | 0.380 | 1.360 |
+| + description text | 0.758 | 0.385 | 1.356 |
+| + cover-photo appeal | 0.766 | 0.401 | 1.347 |
+
+Known limits: the data is from about 2018–19 and has no dates; need is understated for people
+with a single listing; donor behaviour has only been simulated. The full analysis is in
+[notebooks/long_stay_sponsor.ipynb](notebooks/long_stay_sponsor.ipynb).
+
+## Run the web app
+
+```bash
+cd web
+npm ci
+npm run dev          # http://localhost:5173/ and /assistant.html
+npm run build        # static site in web/dist/
+npm run i18n:check   # every language has the same strings
+```
+
+Pushing to `main` deploys the site to GitHub Pages (`.github/workflows/pages.yml`).
+
+## Reproduce the models
+
+The data is not in this repository. Accept the rules of both earlier competitions on Kaggle, log
+in, then download it:
+
+```bash
+uv sync
+uv run kaggle auth login
+bash scripts/download_data.sh
+```
+
+The photo step also needs `mobilenetv2-12`, `mobilenetv2-12-int8`, `efficientnet-lite4-11` and
+`efficientnet-lite4-11-int8` from the [ONNX Model Zoo](https://github.com/onnx/models) in
+`data/backbones/`.
+
+```bash
+cd ml
+uv run python train_stay.py                        # baselines and first model
+uv run python tune_stay.py                         # LightGBM settings
+uv run python photo_features.py build-backbones
+uv run python photo_features.py embed paw
+uv run python photo_features.py embed adopt mnv2_int8
+uv run python photo_appeal.py                      # photo models compared
+uv run python build_photo.py mnv2_int8 no          # shipped photo model + a score per listing
+uv run python photo_stay.py                        # does appeal predict the wait?
+uv run python need_score.py                        # need score
+uv run python photo_within.py                      # same-rescuer checks
+uv run python whatif_effects.py
+uv run python build_final.py vector+seg yes        # shipped stay model
+uv run python feed_sim.py                          # simulated donors (synthetic)
+uv run python build_demo_pets.py                   # invented demo pets
+cd ../web && npm run parity && npm run parity:photo   # browser matches Python
+```
+
+## Layout
+
+| Folder | Contents |
+|---|---|
+| `ml/` | Models, cost model, evaluation |
+| `web/` | Donor app and listing assistant (static, no server) |
+| `notebooks/` | The Kaggle notebook and its source |
+| `reports/` | Results, charts, [user research](reports/kyc_malaysia.md), [money flow](reports/money_flow.md) |
+
+The photo model is built on MobileNetV2 from the ONNX Model Zoo (Apache-2.0).
