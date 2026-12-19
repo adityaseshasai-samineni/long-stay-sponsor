@@ -105,7 +105,7 @@ export default {
   "pets.count": ({ n, dog, young }) => `${n} 只${young ? (dog ? "幼犬" : "小猫") : dog ? "狗" : "猫"}`,
   "goal.titleGroup": ({ n }) => `${n} 只未来 30 天的照顾费用`,
   "goal.each": "平均每只约 {each}。",
-  "card.inFeed": "已进入赞助列表",
+  "card.inFeed": "可进入赞助列表",
 
   "wait.title": "预计等待时间",
   "wait.short.week": "很可能一周内被领养",

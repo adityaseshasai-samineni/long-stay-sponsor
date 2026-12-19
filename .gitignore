@@ -22,3 +22,6 @@ ml/data/
 .agents/
 .claude/
 skills-lock.json
+
+# Recorded video (make it with video/record.py)
+/video/*.webm

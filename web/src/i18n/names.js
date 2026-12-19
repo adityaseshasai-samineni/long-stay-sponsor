@@ -24,6 +24,12 @@ export function listingName(l) {
   return l.Quantity > 1 ? t("card.noNames", { group: group(l) }) : t("card.unnamed");
 }
 
+/** The name inside a sentence: "Milo", "3 kittens", "this dog" (no "no names yet" mid-sentence). */
+export function nameInSentence(l) {
+  return named(l) || (l.Quantity > 1 ? group(l) : t("name.this", { dog: l.Type === 1 }));
+}
+export const capitalise = (s) => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
+
 /** The species part of the subtitle. For several pets it carries the count, unless the name already does. */
 export function speciesLabel(l) {
   if (!(l.Quantity > 1)) return t(`species.${l.Type}`);

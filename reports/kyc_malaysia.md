@@ -17,14 +17,14 @@ separate item, noted at the end.*
   information quality, credibility and easy payment.
 - **Cats and dogs aren't culturally equal.** For many Malay Muslims, dogs carry a religious
   impurity rule. Never assume a species. Let people choose, and make filtering easy.
-- **Most rescuers are individuals.** Most post once or twice, often a litter, and they aren't
+- **Most rescuers are individuals.** Most post once or twice, often several young animals together, and they aren't
   organisations with staff. The tool has to be quick, forgiving and plain.
 
 ## 1. The customers
 
 | Who | What they do | How many | What they need from us |
 |---|---|---|---|
-| **Rescuers and fosterers** (listing assistant users) | List animals they've taken in | PetFinder.my reports 26,000+ rescuers and shelters [PF-SAVE]. In our data, 5,595 rescuers; 68% posted once; 23% of listings are litters | Quick, plain guidance; no jargon; help that works in their language; never a feeling of being judged |
+| **Rescuers and fosterers** (listing assistant users) | List animals they've taken in | PetFinder.my reports 26,000+ rescuers and shelters [PF-SAVE]. In our data, 5,595 rescuers; 68% posted once; 23% of listings are for more than one pet | Quick, plain guidance; no jargon; help that works in their language; never a feeling of being judged |
 | **Donors and sponsors** (donor feed, weeks 5–6) | Give money for a specific pet's care | Malaysia's public; 25.1 M social-media users (70% of the population) [DR25] | Confidence the pet and rescuer are real, that money goes where stated, and a payment method they already use |
 | **PetFinder.my** (operator) | Runs the platform | 200,000+ animals listed, 80,000+ adopted [PF-SAVE] | Near-zero running cost, low moderation load, no scam risk to its reputation |
 
@@ -61,7 +61,7 @@ test with real rescuers and donors.
 
 1. **Nurul, 29, Shah Alam. Rescues street cats.**
    - Uses: Android phone, WhatsApp all day; reads English and Malay, prefers Malay for chat.
-   - Situation: has a litter of four kittens and lists them together.
+   - Situation: has four kittens and lists them together.
    - Needs: to see quickly what's missing from the listing, and to send the card to her
      WhatsApp group to raise vet money.
 2. **Mr Lim, 61, Penang. Volunteers at a small shelter.**

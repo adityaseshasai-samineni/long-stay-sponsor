@@ -80,7 +80,20 @@ export function renderChooseSpecies(root) {
     h("section", null, h("p", "note", t("card.chooseSpeciesNote"))));
 }
 
-export function renderCard(root, { listing: l, labels, pred, need, goal30, goal90, helps, cover, best }) {
+/** Publish the listing to the donor side of the demo (src/published.js). */
+function publishBlock({ status, href, onPublish, failed }) {
+  const button = h("button", status === "live" ? "link" : "publish-button", t(status === "new" ? "pub.button" : "pub.update"));
+  Object.assign(button, { type: "button", onclick: onPublish });
+  const link = h("a", "publish-link", t("pub.view"));
+  link.href = href ?? "#";
+  return h("div", "publish",
+    status === "new" ? button : h("p", "publish-live", t("pub.live"), " ", link),
+    status === "changed" ? button : null,
+    failed ? h("p", "error", t("pub.failed")) : null,
+    h("p", "note", t("pub.note")));
+}
+
+export function renderCard(root, { listing: l, labels, pred, need, goal30, goal90, helps, cover, best, publish }) {
   const w = waitSummary(pred);
   const stateObj = labels.states.find((s) => s.id === l.State);
   const name = listingName(l);
@@ -117,7 +130,8 @@ export function renderCard(root, { listing: l, labels, pred, need, goal30, goal9
     h("h3", null, t("sponsor.title")),
     need.eligible
       ? [h("p", "sponsor-line", t("sponsor.need", { pct: need.percentile })),
-        h("p", "note", t("sponsor.needNote"))]
+        h("p", "note", t("sponsor.needNote")),
+        publish ? publishBlock(publish) : null]
       : [h("p", "sponsor-line", t("sponsor.notYet", { photos: need.morePhotos, words: need.moreWords })),
         h("p", "note", t("sponsor.bar"))]);
 

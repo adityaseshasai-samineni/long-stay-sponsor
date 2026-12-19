@@ -107,7 +107,7 @@ export default {
   "pets.count": ({ n, dog, young }) => `${n} ${young ? (dog ? "puppies" : "kittens") : dog ? "dogs" : "cats"}`,
   "goal.titleGroup": ({ n }) => `Cost of care for ${n === 2 ? "both" : `all ${n}`}, next 30 days`,
   "goal.each": "About {each} for each one.",
-  "card.inFeed": "In the sponsor feed",
+  "card.inFeed": "Ready for the sponsor feed",
 
   "wait.title": "Expected wait",
   "wait.short.week": "Likely adopted within a week",

@@ -68,6 +68,10 @@ export function t(key, vars = {}) {
   return m.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ""));
 }
 
+/** "18 Jan" in the interface language. */
+export const dateShort = (ms) => new Intl.DateTimeFormat(LOCALES.find((l) => l.code === current).html,
+  { day: "numeric", month: "short" }).format(ms);
+
 /** Fill every element marked data-i18n="key" (static text in index.html). */
 let titleKey = "app.title";
 /** Which string is the page title ("app.title" for the assistant, "donor.title" for the donor app). */

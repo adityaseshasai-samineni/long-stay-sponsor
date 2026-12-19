@@ -9,6 +9,7 @@ import { listingHelps } from "./assistant/whatif.js";
 import { createSheet } from "./ui/sheet.js";
 import { LOCALES, locale, onLocaleChange, setLocale, t, translateStatic } from "./i18n/index.js";
 import { stateName } from "./i18n/names.js";
+import { isPublished, publish, thumbnail } from "./published.js";
 
 const form = document.getElementById("listing");
 const card = document.getElementById("card");
@@ -266,6 +267,27 @@ function schedule() {
   });
 }
 
+// ------------------------------------------------------------------ publish to the donor feed
+const live = { id: null, snapshot: null, failed: false };
+function publishState(snapshot, onPublish) {
+  const on = live.id && isPublished(live.id);
+  return { status: !on ? "new" : live.snapshot === snapshot ? "live" : "changed",
+    href: `${import.meta.env.BASE_URL}#/pet/${live.id}`, onPublish, failed: live.failed };
+}
+async function publishListing({ l, pred, need, cover, snapshot }) {
+  try {
+    live.id = publish({ id: live.id, listing: l, pred, need, model: state.stay.meta.version,
+      cover: cover ? await thumbnail(cover.file) : null });
+    Object.assign(live, { snapshot, failed: false });
+  } catch (err) {
+    console.error(err);
+    live.failed = true;
+  }
+  schedule();
+  // The card is rebuilt, so put keyboard focus on what replaced the button.
+  requestAnimationFrame(() => setTimeout(() => card.querySelector(".publish a, .publish button")?.focus({ preventScroll: true }), 150));
+}
+
 async function render() {
   const { stay } = state;
   const cover = state.photos[0]?.status === "done" ? state.photos[0] : null;
@@ -282,10 +304,12 @@ async function render() {
   const need = await needFor(stay, l); // one session: run sequentially
   const goal30 = goalFor(stay, l, pred.proba, 30);
   const goal90 = goalFor(stay, l, pred.proba, 90);
+  const snapshot = JSON.stringify([l, cover?.url]);
   const helps = listingHelps(l, stay.effects, lengthOf(l));
   const best = bestPhoto();
   renderCard(card, {
     listing: l, labels: state.labels, pred, need, goal30, goal90, helps,
+    publish: publishState(snapshot, () => publishListing({ l, pred, need, cover, snapshot })),
     cover, best: best && best !== cover && best.appeal - (cover?.appeal ?? 0) >= 5 ? best : null,
   });
   const w = waitSummary(pred);

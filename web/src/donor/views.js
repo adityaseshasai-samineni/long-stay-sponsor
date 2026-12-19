@@ -1,12 +1,18 @@
 // Donor views: feed, pet page, my sponsorships.
-import { t, locale } from "../i18n/index.js";
-import { breedName, listingName, speciesLabel, stateName } from "../i18n/names.js";
+import { dateShort, t, locale } from "../i18n/index.js";
+import { breedName, capitalise, listingName, nameInSentence, speciesLabel, stateName } from "../i18n/names.js";
 import { goalItems, rm, shareBlock, waitBar, waitSummary } from "../assistant/card.js";
-import { addView, clearHistory, filters, gifts, setFilter } from "./store.js";
+import { activePlans, addView, changePlan, clearHistory, daysSince, filters, gifts, markSeen, nowMs, plans,
+  setFilter, unread, updates } from "./store.js";
 import { remainingMedian } from "../stay/careDays.js";
-import { openCheckout } from "./checkout.js";
+import { unpublish } from "../published.js";
+import { openCheckout, planFor } from "./checkout.js";
+import { adopt, skipMonth } from "./simulate.js";
 import { el } from "./dom.js";
 import { placeholder } from "./photo.js";
+
+/** A drawing for invented pets; the owner's own cover photo for a listing published on this device. */
+const picture = (p) => (p.cover ? el("img", { src: p.cover, alt: "", class: "pet-placeholder" }) : placeholder(p));
 
 const petName = listingName;
 const many = (p) => p.Quantity > 1;
@@ -15,7 +21,7 @@ const subline = (ctx, p) => [speciesLabel(p), t("age.short", { m: p.Age }), bree
   .filter(Boolean).join(t("list.sep"));
 
 /** Wait from today for a pet already listed for a while (not the wait at listing time). */
-const waitNow = (p) => waitSummary({ medianDay: remainingMedian(p.pred.proba, p.demo.listed_days_ago) });
+const waitNow = (p) => waitSummary({ medianDay: remainingMedian(p.pred.proba, p.waited) });
 
 export function renderMessage(view, text, error = false) {
   view.replaceChildren(el("p", { class: error ? "error" : "loading" }, text));
@@ -38,7 +44,7 @@ export function renderFeed(view, ctx, { onChange }) {
   const states = [...new Set(ctx.pets.map((p) => p.State))]
     .map((id) => ctx.stay.labels.states.find((s) => s.id === id)).filter(Boolean)
     .sort((a, b) => stateName(a).localeCompare(stateName(b), locale()));
-  const shown = ctx.pets
+  const shown = ctx.pets.filter((p) => !p.adopted)
     .filter((p) => f.species === "all" || String(p.Type) === f.species)
     .filter((p) => f.state === "all" || String(p.State) === f.state)
     .sort((a, b) => b.score - a.score);
@@ -61,29 +67,95 @@ export function renderFeed(view, ctx, { onChange }) {
       el("div", { class: "filters" }, speciesSeg, stateSel),
       el("p", { class: "hint" }, `${t("feed.count", { n: shown.length })}. ${t("feed.order")}`)),
     shown.length
-      ? el("ul", { class: "feed" }, shown.map((p) => feedCard(ctx, p, onChange)))
+      ? el("ul", { class: "feed" }, shown.map((p) => feedCard(ctx, p)))
       : el("p", { class: "empty" }, t("feed.empty")));
 }
 
-function feedCard(ctx, p, onChange) {
+function feedCard(ctx, p) {
   const w = waitNow(p);
   const href = `#/pet/${p.PetID}`;
   return el("li", { class: "pet-card" + (p.share >= 1 ? " funded" : "") },
-    el("a", { href, class: "pet-photo", tabindex: -1, "aria-hidden": "true" },
-      placeholder(p)),
+    el("a", { href, class: "pet-photo", tabindex: -1, "aria-hidden": "true" }, picture(p)),
     el("div", { class: "pet-body" },
+      p.mine ? el("p", { class: "mine-chip" }, t("pub.chip")) : null,
       el("h2", {}, el("a", { href }, petName(p))),
       el("p", { class: "pet-sub" }, subline(ctx, p)),
       el("p", { class: `wait-chip band-${w.band}` }, w.bar),
       progress(p),
-      el("p", { class: "hint" }, t("feed.listed", { n: p.demo.listed_days_ago })),
-      p.share < 1
-        ? el("button", { type: "button", class: "btn primary", onclick: () => openCheckout(ctx, p, Math.max(5, Math.round(p.goal.daily_cost * 7)), onChange) }, t("feed.sponsor"))
-        : null));
+      el("p", { class: "hint" }, t("feed.listed", { n: p.waited })),
+      p.share < 1 ? el("a", { class: "btn primary", href }, planFor(p.PetID) ? t("feed.sponsoring")
+        : t("feed.from", { amount: rm(p.plan.options[0].amount) })) : null));
 }
 
 // ------------------------------------------------------------------ pet page
-export function renderPet(view, ctx, id, { onChange }) {
+const onceAmounts = (p) => {
+  const remaining = Math.max(Math.round(p.goal.goal - p.raised), 0);
+  return [
+    [t(many(p) ? "amt.weekGroup" : "amt.week", { n: p.Quantity }), Math.max(5, Math.round(p.goal.daily_cost * 7))],
+    p.goal.one_off_items.vaccination >= 1
+      ? [many(p) ? t("item.forPets", { item: t("amt.vaccination"), n: p.Quantity }) : t("amt.vaccination"), Math.round(p.goal.one_off_items.vaccination)] : null,
+    remaining >= 5 ? [t("amt.month"), remaining] : null,
+  ].filter(Boolean);
+};
+const monthlyAmounts = (p) => p.plan.options.map((o) => [o.share === 1 ? t("plan.all") : t("plan.share", { pct: `${Math.round(100 * o.share)}%` }), o.amount]);
+
+/** Why the monthly amount is what it is: the chance this pet is still waiting each month. */
+function planNote(p) {
+  const list = p.plan.checkpoints.map((c) => t("plan.chance", { pct: `${Math.round(100 * c.p)}%`, n: c.month })).join(t("list.sep"));
+  return el("div", { class: "plan-note" },
+    el("p", {}, t("plan.note", { full: rm(p.plan.full) })),
+    el("p", { class: "hint" }, list ? t("plan.checkpoints", { list }) : "", list ? " " : "",
+      p.plan.checkpoints.length < 3 ? t("plan.beyond") : ""));
+}
+
+/** Amount picker: every month until adopted, or one gift. */
+function giveForm(ctx, p, onChange) {
+  let monthly = !planFor(p.PetID);
+  let chosen = 0;
+  const cta = el("button", { type: "button", class: "btn primary big", onclick: () => openCheckout(ctx, p, chosen, onChange, { monthly }) });
+  const label = () => { cta.textContent = t(monthly ? "plan.cta" : "pet.sponsorCta", { amount: rm(chosen) }); };
+  const box = el("div", {});
+  const fill = () => {
+    const amounts = monthly ? monthlyAmounts(p) : onceAmounts(p);
+    chosen = amounts[0][1];
+    const other = el("input", { type: "number", inputmode: "numeric", min: 5, max: 5000, step: 1, class: "amount-other",
+      "aria-label": t("amt.other"), placeholder: "RM",
+      oninput: (e) => { chosen = Number(e.target.value) || 0; label(); },
+      onfocus: () => { for (const r of box.querySelectorAll("input[type=radio]")) r.checked = r.value === "other"; } });
+    box.replaceChildren(
+      el("fieldset", { class: "amounts" }, el("legend", {}, t(monthly ? "plan.choose" : "pet.chooseAmount")),
+        el("div", { class: "amount-options" },
+          amounts.map(([text, v], i) => el("label", { class: "amount" },
+            el("input", { type: "radio", name: "amount", value: String(v), checked: i === 0, onchange: () => { chosen = v; label(); } }),
+            el("span", {}, el("strong", {}, rm(v)), el("small", {}, text)))),
+          el("label", { class: "amount" },
+            el("input", { type: "radio", name: "amount", value: "other",
+              onchange: () => { other.focus(); chosen = Number(other.value) || 0; label(); } }),
+            el("span", {}, el("small", {}, t("amt.other")), other)))),
+      ...(monthly ? [planNote(p)] : []));
+    label();
+  };
+  fill();
+  const freq = el("fieldset", { class: "freq" }, el("legend", { class: "visually-hidden" }, t("freq.legend")),
+    el("div", { class: "seg-options" }, [[true, "freq.monthly"], [false, "freq.once"]].map(([v, key]) =>
+      el("label", { class: "seg" },
+        el("input", { type: "radio", name: "freq", value: String(v), checked: monthly === v, onchange: () => { monthly = v; fill(); } }),
+        el("span", {}, t(key))))));
+  return [planFor(p.PetID) ? null : freq, box, cta];
+}
+
+/** For a listing published on this device: where it ranks, and a way to take it down. */
+function mineNote(ctx, p, reload) {
+  const open = ctx.pets.filter((x) => !x.adopted).sort((a, b) => b.score - a.score);
+  return el("section", { class: "mine-note" },
+    el("p", {}, el("strong", {}, t("pub.chip")), " ", t("pub.rank", { n: open.indexOf(p) + 1, total: open.length })),
+    el("button", { type: "button", class: "link quiet", onclick: () => {
+      const plan = planFor(p.PetID);
+      if (plan) changePlan(plan.id, { status: "ended" }); // no payments for a listing that is gone
+      unpublish(p.PetID); location.hash = "#/"; reload(); } }, t("pub.remove")));
+}
+
+export function renderPet(view, ctx, id, { onChange, reload }) {
   const p = ctx.byId.get(id);
   if (!p) {
     view.replaceChildren(el("p", { class: "empty" }, t("pet.notFound"), " ", el("a", { href: "#/" }, t("pet.back"))));
@@ -92,33 +164,11 @@ export function renderPet(view, ctx, id, { onChange }) {
   if (!renderPet.viewed?.has(id)) { addView(id); (renderPet.viewed ??= new Set()).add(id); }
   const name = petName(p);
   const w = waitNow(p);
-  const remaining = Math.max(Math.round(p.goal.goal - p.raised), 0);
-  const amounts = [
-    [many(p) ? "amt.weekGroup" : "amt.week", Math.max(5, Math.round(p.goal.daily_cost * 7))],
-    p.goal.one_off_items.vaccination >= 1 ? ["amt.vaccination", Math.round(p.goal.one_off_items.vaccination)] : null,
-    remaining >= 5 ? ["amt.month", remaining] : null,
-  ].filter(Boolean);
-  let chosen = amounts[0][1];
-  const other = el("input", { type: "number", inputmode: "numeric", min: 5, max: 5000, step: 1, class: "amount-other",
-    "aria-label": t("amt.other"), placeholder: "RM",
-    oninput: (e) => { chosen = Number(e.target.value) || 0; cta.textContent = t("pet.sponsorCta", { amount: rm(chosen) }); },
-    onfocus: () => { for (const r of amountBox.querySelectorAll("input[type=radio]")) r.checked = r.value === "other"; } });
-  const amountBox = el("fieldset", { class: "amounts" }, el("legend", {}, t("pet.chooseAmount")),
-    el("div", { class: "amount-options" },
-      amounts.map(([key, v], i) => el("label", { class: "amount" },
-        el("input", { type: "radio", name: "amount", value: String(v), checked: i === 0,
-          onchange: () => { chosen = v; cta.textContent = t("pet.sponsorCta", { amount: rm(chosen) }); } }),
-        el("span", {}, el("strong", {}, rm(v)), el("small", {}, key === "amt.vaccination" && many(p) ? t("item.forPets", { item: t(key), n: p.Quantity }) : t(key, { n: p.Quantity }))))),
-      el("label", { class: "amount" },
-        el("input", { type: "radio", name: "amount", value: "other",
-          onchange: () => { other.focus(); chosen = Number(other.value) || 0; } }),
-        el("span", {}, el("small", {}, t("amt.other")), other))));
-  const cta = el("button", { type: "button", class: "btn primary big",
-    onclick: () => openCheckout(ctx, p, chosen, onChange) }, t("pet.sponsorCta", { amount: rm(chosen) }));
+  const plan = planFor(p.PetID);
 
   const ledger = [
-    ...p.mine.map((g) => ({ who: g.who || t("pet.you"), amount: g.amount, days: Math.floor((Date.now() - g.at) / 864e5), you: true })),
-    ...p.demo.ledger.map((g) => ({ who: g.who === "Anonymous" ? t("pet.anonymous") : g.who, amount: g.amount, days: g.days_ago })),
+    ...p.gifts.map((g) => ({ who: g.who || t("pet.you"), amount: g.amount, days: daysSince(g.at), you: true })),
+    ...p.ledger.map((g) => ({ who: g.who === "Anonymous" ? t("pet.anonymous") : g.who, amount: g.amount, days: g.days_ago })),
   ].sort((a, b) => a.days - b.days);
 
   const items = goalItems(p.goal, p);
@@ -128,28 +178,32 @@ export function renderPet(view, ctx, id, { onChange }) {
   view.replaceChildren(
     el("p", { class: "back" }, el("a", { href: "#/" }, "← ", t("pet.back"))),
     el("article", { class: "pet-page" },
-      el("figure", { class: "gallery" }, placeholder(p), el("figcaption", { class: "hint" }, t("photo.placeholder"))),
+      el("figure", { class: "gallery" }, picture(p),
+        el("figcaption", { class: "hint" }, t(p.cover ? "pub.photo" : p.mine ? "pub.drawing" : "photo.placeholder"))),
       el("div", { class: "pet-main" },
         el("h1", {}, name),
         el("p", { class: "pet-sub" }, subline(ctx, p)),
-        el("section", { class: "pet-wait" },
+        p.mine ? mineNote(ctx, p, reload) : null,
+        p.adopted ? el("p", { class: "adopted-note" }, capitalise(t("pet.adopted", { name: nameInSentence(p), many: many(p) }))) : null,
+        p.adopted ? null : el("section", { class: "pet-wait" },
           el("h2", {}, t("wait.title")),
           el("p", { class: "wait-headline" }, w.short),
           el("p", { class: "wait-line" }, `${w.line} ${t("wait.stillWaiting", { pct: `${Math.round(100 * p.pred.pLongStay)}%` })}`.trim()),
           waitBar(p.pred.proba),
-          el("p", { class: "hint" }, `${t("feed.listed", { n: p.demo.listed_days_ago })}. ${t("pet.need", { pct: p.need.percentile })}`)),
-        el("section", { class: "pet-goal" },
+          el("p", { class: "hint" }, `${t("feed.listed", { n: p.waited })}. ${t("pet.need", { pct: p.need.percentile })}`)),
+        p.adopted ? null : el("section", { class: "pet-goal" },
           el("h2", {}, many(p) ? t("goal.titleGroup", { n: p.Quantity }) : t("goal.title")),
           many(p) ? el("p", { class: "hint" }, t("goal.each", { each: rm(p.goal.goal / p.Quantity) })) : null,
           progress(p, { short: true }),
           el("table", { class: "goal-items" }, el("tbody", {},
             [...items, [t("item.care", { days: p.goal.care_days.toFixed(0), daily: "RM" + p.goal.daily_cost.toFixed(2) }), p.goal.care_cost]]
               .map(([k, v]) => el("tr", {}, el("th", {}, k), el("td", {}, rm(v)))))),
-          p.share < 1 ? [amountBox, cta] : el("p", { class: "note funded-note" }, t("pet.fullyFunded", { name }))),
+          plan ? el("p", { class: "note funded-note" }, t("pet.youMonthly", { amount: rm(plan.amount) }), " ", el("a", { href: "#/sponsoring" }, t("co.seeUpdates"))) : null,
+          p.share < 1 ? giveForm(ctx, p, onChange) : el("p", { class: "note funded-note" }, capitalise(t("pet.fullyFunded", { name: nameInSentence(p), many: many(p) })))),
         el("section", { class: "pet-story" },
           el("h2", {}, t("pet.fromRescuer")),
           el("p", { class: "story" }, p.Description),
-          el("p", { class: "hint" }, t("pet.rescuer", { n: p.rescuer_listings })),
+          p.mine ? null : el("p", { class: "hint" }, t("pet.rescuer", { n: p.rescuer_listings })),
           el("p", { class: "hint" }, t("pet.verifyNote"), " ", el("a", { href: "#/how" }, t("how.link"), "."))),
         el("section", { class: "pet-ledger" },
           el("h2", {}, t("pet.ledger")),
@@ -157,12 +211,12 @@ export function renderPet(view, ctx, id, { onChange }) {
             ? el("ul", { class: "ledger" }, ledger.map((g) => el("li", { class: g.you ? "you" : "" },
                 el("span", {}, g.who), el("span", { class: "hint" }, t("pet.daysAgo", { n: g.days })), el("strong", {}, rm(g.amount)))))
             : el("p", { class: "hint" }, t("pet.ledgerEmpty"))),
-        shareBlock({ l: p, labels: ctx.stay.labels, pred: p.pred, goal30: p.goal, name }),
+        p.adopted ? null : shareBlock({ l: p, labels: ctx.stay.labels, pred: p.pred, goal30: p.goal, name }),
         el("p", {}, report))));
 }
 
 // ------------------------------------------------------------------ how it works
-const HOW = ["collect", "verify", "payout", "adopted", "fees", "checks", "demo"];
+const HOW = ["monthly", "collect", "verify", "payout", "adopted", "fees", "checks", "demo"];
 export function renderHow(view) {
   view.replaceChildren(
     el("p", { class: "back" }, el("a", { href: "#/" }, "← ", t("pet.back"))),
@@ -174,23 +228,80 @@ export function renderHow(view) {
 }
 
 // ------------------------------------------------------------------ my sponsorships
-export function renderSponsoring(view, ctx, { onChange }) {
-  const mine = [...gifts()].sort((a, b) => b.at - a.at);
-  const total = mine.reduce((a, g) => a + g.amount, 0);
-  const body = mine.length
-    ? [el("p", { class: "lede" }, t("spon.total", { amount: rm(total) })),
-      el("ul", { class: "ledger" }, mine.map((g) => {
-        const p = ctx.byId.get(g.petId);
-        const when = t("pet.daysAgo", { n: Math.floor((Date.now() - g.at) / 864e5) });
-        return el("li", { class: "you" }, el("a", { href: `#/pet/${g.petId}` },
-          t("spon.item", { amount: rm(g.amount), name: p ? petName(p) : g.petId, when })));
-      })),
-      el("button", { type: "button", class: "link quiet", onclick: () => {
-        const undo = clearHistory();
-        onChange();
-        view.append(el("p", { class: "undo", role: "status" }, t("spon.cleared"), " ",
-          el("button", { type: "button", class: "link", onclick: () => { undo(); onChange(); } }, t("spon.undo"))));
-      } }, t("spon.clear"))]
-    : [el("p", { class: "empty" }, t("spon.empty")), el("a", { class: "btn primary", href: "#/" }, t("spon.browse"))];
-  view.replaceChildren(el("section", { class: "feed-head" }, el("h1", {}, t("spon.h1")), body));
+const ITEM = { vaccination: "item.vaccination", deworming: "item.deworming", sterilisation: "item.sterilisation", injury_treatment: "item.injury" };
+const petLink = (ctx, id) => { const p = ctx.byId.get(id); return p ? el("a", { href: `#/pet/${id}` }, petName(p)) : el("span", {}, capitalise(t("name.removed"))); };
+
+/** A translated sentence with {name} as a link to the pet. */
+function withName(ctx, id, key, vars) {
+  const p = ctx.byId.get(id);
+  const [before, after = ""] = t(key, { ...vars, many: p ? many(p) : false, name: "\u0000" }).split("\u0000");
+  const name = p ? nameInSentence(p) : t("name.removed");
+  const shown = before ? name : capitalise(name);
+  return el("p", {}, before, p ? el("a", { href: `#/pet/${id}` }, shown) : shown, after);
+}
+
+function planCard(ctx, plan, { onChange, undoable }) {
+  const p = ctx.byId.get(plan.petId);
+  if (!p) return null;
+  const w = waitNow(p);
+  return el("li", { class: "plan-card" },
+    el("a", { href: `#/pet/${p.PetID}`, class: "plan-pic", tabindex: -1, "aria-hidden": "true" }, picture(p)),
+    el("div", { class: "plan-body" },
+      el("h3", {}, petLink(ctx, p.PetID)),
+      el("p", { class: "plan-amount" }, t("spon.perMonth", { amount: rm(plan.amount) })),
+      el("p", { class: `wait-chip band-${w.band}` }, w.bar),
+      el("p", { class: "hint" }, t("spon.nextPay", { date: dateShort(nowMs(plan.next)) })),
+      el("p", { class: "hint" }, t(plan.onAdopt === "move" ? "spon.willMove" : "spon.willStop")),
+      el("button", { type: "button", class: "link quiet", onclick: () => undoable(changePlan(plan.id, { status: "ended" }), "spon.stopped") }, t("spon.stop"))));
+}
+
+function updateItem(ctx, u, fresh) {
+  const p = ctx.byId.get(u.petId);
+  const date = (d) => dateShort(nowMs(d));
+  const vars = { n: u.days, amount: rm(u.amount ?? 0), date: date(u.next ?? 0), item: u.item ? t(ITEM[u.item]) : "",
+    from: ctx.byId.has(u.fromId) ? nameInSentence(ctx.byId.get(u.fromId)) : "" };
+  return el("li", { class: `update ${u.kind}${fresh ? " fresh" : ""}` },
+    el("p", { class: "hint" }, date(u.day)),
+    withName(ctx, u.petId, `upd.${u.kind}`, vars),
+    u.kind === "waiting" && p && !p.adopted ? shareBlock({ l: p, labels: ctx.stay.labels, pred: p.pred, goal30: p.goal, name: petName(p) }) : null);
+}
+
+export function renderSponsoring(view, ctx, { onChange, refresh }) {
+  const all = [...updates()].map((u, i) => ({ u, i })).sort((a, b) => b.u.day - a.u.day || b.i - a.i);
+  const firstUnread = updates().length - unread();
+  const undoable = (undo, key) => {
+    onChange();
+    view.append(el("p", { class: "undo", role: "status" }, t(key), " ",
+      el("button", { type: "button", class: "link", onclick: () => { undo(); onChange(); } }, t("spon.undo"))));
+  };
+  if (!gifts().length && !plans().length) {
+    view.replaceChildren(el("section", { class: "feed-head" }, el("h1", {}, t("spon.h1")),
+      el("p", { class: "empty" }, t("spon.empty")), el("a", { class: "btn primary", href: "#/" }, t("spon.browse"))));
+    return;
+  }
+  const running = activePlans();
+  const helped = new Set(gifts().map((g) => g.petId));
+  const home = [...helped].filter((id) => ctx.byId.get(id)?.adopted).length;
+  const total = gifts().reduce((a, g) => a + g.amount, 0);
+  const first = running.map((x) => ctx.byId.get(x.petId)).find(Boolean) ?? [...helped].map((id) => ctx.byId.get(id)).find((p) => p && !p.adopted);
+  const list = [...gifts()].sort((a, b) => b.at - a.at);
+
+  view.replaceChildren(el("div", { class: "spon" },
+    el("section", { class: "feed-head" }, el("h1", {}, t("spon.h1")),
+      el("p", { class: "lede" }, t("spon.summary", { amount: rm(total), n: helped.size, home }))),
+    running.length ? el("section", {}, el("h2", {}, t("spon.monthly")),
+      el("ul", { class: "plan-list" }, running.map((x) => planCard(ctx, x, { onChange, undoable })))) : null,
+    el("section", { class: "demo-time" },
+      el("h2", {}, t("demo.time.h", { date: dateShort(nowMs()) })),
+      el("p", {}, t("demo.time.p")),
+      el("div", { class: "demo-buttons" },
+        el("button", { type: "button", class: "btn", onclick: () => { skipMonth(ctx, refresh); onChange(); } }, t("demo.time.skip")),
+        first ? el("button", { type: "button", class: "btn", onclick: () => { adopt(ctx, first); onChange(); } }, t("demo.time.adopt", { name: nameInSentence(first) })) : null)),
+    el("section", {}, el("h2", {}, t("spon.updates")),
+      el("ul", { class: "updates" }, all.map(({ u, i }) => updateItem(ctx, u, i >= firstUnread)))),
+    el("section", {}, el("h2", {}, t("spon.payments")),
+      el("ul", { class: "ledger" }, list.map((g) => el("li", {},
+        petLink(ctx, g.petId), el("span", { class: "hint" }, t("pet.daysAgo", { n: daysSince(g.at) })), el("strong", {}, rm(g.amount))))),
+      el("p", {}, el("button", { type: "button", class: "link quiet", onclick: () => undoable(clearHistory(), "spon.cleared") }, t("spon.clear"))))));
+  markSeen();
 }

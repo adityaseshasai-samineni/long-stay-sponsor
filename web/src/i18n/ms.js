@@ -105,7 +105,7 @@ export default {
   "pets.count": ({ n, dog, young }) => `${n} ekor ${young ? (dog ? "anak anjing" : "anak kucing") : dog ? "anjing" : "kucing"}`,
   "goal.titleGroup": ({ n }) => `Kos penjagaan untuk kesemua ${n} ekor, 30 hari akan datang`,
   "goal.each": "Kira-kira {each} seekor.",
-  "card.inFeed": "Dalam suapan penaja",
+  "card.inFeed": "Sedia untuk suapan penaja",
 
   "wait.title": "Jangkaan tempoh menunggu",
   "wait.short.week": "Mungkin mendapat rumah dalam seminggu",

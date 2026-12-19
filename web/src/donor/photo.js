@@ -45,7 +45,7 @@ function face(p) {
 /** A drawn stand-in for a pet's photo (4:3, like the photos). */
 export function placeholder(p, label) {
   return svg("svg", {
-    viewBox: "0 0 480 360", class: "pet-placeholder", role: "img",
+    viewBox: "0 0 480 360", class: "pet-placeholder", role: "img", preserveAspectRatio: "xMidYMid slice",
     "aria-label": label ?? t("photo.placeholder"),
   }, svg("rect", { width: 480, height: 360, fill: BG[p.Color1] ?? BG[2] }), ...face(p));
 }

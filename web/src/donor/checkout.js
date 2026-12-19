@@ -1,61 +1,81 @@
-// Sandbox checkout: a bottom sheet (dialog) with the amount, a Malaysian payment method
-// (DuitNow QR, FPX and Touch 'n Go first, cards last: reports/kyc_malaysia.md) and an
-// optional name for the sponsor list. Nothing is charged; the gift is stored on this
-// device so the pet's progress and sponsor list update.
-import { t } from "../i18n/index.js";
-import { listingName } from "../i18n/names.js";
+// Sandbox checkout: a bottom sheet (dialog) for one gift or a monthly sponsorship, with a
+// Malaysian payment method (reports/kyc_malaysia.md) and an optional name for the sponsor
+// list. Plain FPX needs the payer's approval every time, so monthly sponsorships offer
+// DuitNow AutoDebit (one consent, from a bank account or e-wallet) and cards.
+// Nothing is charged; gifts are stored on this device.
+import { dateShort, t } from "../i18n/index.js";
+import { nameInSentence } from "../i18n/names.js";
 import { rm } from "../assistant/card.js";
-import { addGift } from "./store.js";
+import { PERIOD } from "../stay/monthlyPlan.js";
+import { activePlans, addGift, addPlan, addUpdate, changePlan, clock, nowMs } from "./store.js";
 import { el } from "./dom.js";
 
 const dialog = document.getElementById("checkout");
-const METHODS = ["duitnow", "fpx", "tng", "card"];
+const METHODS = { once: ["duitnow", "fpx", "tng", "card"], monthly: ["autodebit", "card"] };
 
-export function openCheckout(ctx, pet, amount, onDone) {
-  const name = listingName(pet);
+const choices = (name, legend, options) => el("fieldset", { class: "field methods" }, el("legend", {}, legend),
+  options.map(([value, label, hint], i) => el("label", { class: "method" },
+    el("input", { type: "radio", name, value, checked: i === 0 }),
+    el("span", {}, label, hint ? el("small", {}, hint) : null))));
+
+export function openCheckout(ctx, pet, amount, onDone, { monthly = false } = {}) {
+  const name = nameInSentence(pet);
+  const cta = (v) => t(monthly ? "plan.cta" : "co.confirm", { amount: rm(v) });
   const err = el("p", { class: "error-text", role: "alert" });
   const amountIn = el("input", { id: "co-amount", type: "number", inputmode: "numeric", min: 5, max: 5000, step: 1,
     value: amount > 0 ? amount : "", required: true });
   const who = el("input", { id: "co-who", type: "text", placeholder: t("co.namePh"), maxlength: 40, autocomplete: "nickname" });
-  const confirm = el("button", { type: "submit", class: "btn primary big" }, t("co.confirm", { amount: rm(amount || 0) }));
-  amountIn.addEventListener("input", () => { confirm.textContent = t("co.confirm", { amount: rm(Number(amountIn.value) || 0) }); });
+  const confirm = el("button", { type: "submit", class: "btn primary big" }, cta(amount || 0));
+  amountIn.addEventListener("input", () => { confirm.textContent = cta(Number(amountIn.value) || 0); });
 
   // novalidate: our own message, in the page language (the browser's bubble uses its own)
   const form = el("form", { method: "dialog", class: "co-form", novalidate: true, onsubmit: (e) => {
     e.preventDefault();
     const v = Math.round(Number(amountIn.value));
     if (!(v >= 5 && v <= 5000)) { err.textContent = t("co.invalid"); amountIn.focus(); return; }
-    const method = form.querySelector("input[name=method]:checked").value;
-    addGift({ petId: pet.PetID, amount: v, method, who: who.value.trim() });
-    success(name, v, onDone);
+    const picked = (n) => form.querySelector(`input[name=${n}]:checked`).value;
+    const gift = { petId: pet.PetID, amount: v, method: picked("method"), who: who.value.trim() };
+    if (monthly) {
+      const plan = addPlan({ ...gift, onAdopt: picked("adopt") });
+      addGift({ ...gift, planId: plan.id });
+      changePlan(plan.id, { next: clock() + PERIOD });
+    } else addGift(gift);
+    addUpdate({ kind: "paid", petId: pet.PetID, day: clock(), amount: v });
+    success(name, v, monthly, onDone);
   } },
   el("div", { class: "grabber", "aria-hidden": "true" }),
-  el("h2", { id: "checkout-title" }, t("co.title", { name })),
+  el("h2", { id: "checkout-title" }, t(monthly ? "co.titleMonthly" : "co.title", { name })),
   el("p", { class: "sandbox" }, t("co.sandbox")),
-  el("div", { class: "field" }, el("label", { for: "co-amount" }, t("co.amount")), amountIn, err),
-  el("fieldset", { class: "field methods" }, el("legend", {}, t("co.method")),
-    METHODS.map((m, i) => el("label", { class: "method" },
-      el("input", { type: "radio", name: "method", value: m, checked: i === 0 }), el("span", {}, t(`co.${m}`))))),
+  el("div", { class: "field" }, el("label", { for: "co-amount" }, t(monthly ? "co.amountMonthly" : "co.amount")), amountIn, err,
+    monthly ? el("p", { class: "hint" }, t("co.schedule")) : null),
+  monthly ? choices("adopt", t("co.onAdopt"), [["move", t("co.move"), t("co.moveHint")], ["stop", t("co.stop")]]) : null,
+  choices("method", t("co.method"), METHODS[monthly ? "monthly" : "once"].map((m) => [m, t(`co.${m}`)])),
   el("div", { class: "field" }, el("label", { for: "co-who" }, t("co.name")), who),
   el("div", { class: "co-actions" },
     el("button", { type: "button", class: "btn", onclick: () => dialog.close() }, t("co.cancel")), confirm));
 
   dialog.replaceChildren(form);
   dialog.showModal();
-  amountIn.focus();
+  dialog.scrollTop = 0;
+  amountIn.focus({ preventScroll: true });
 }
 
-function success(name, amount, onDone) {
+function success(name, amount, monthly, onDone) {
   const done = el("button", { type: "button", class: "btn primary big", onclick: () => dialog.close() }, t("co.done"));
+  const see = el("a", { class: "btn", href: "#/sponsoring", onclick: () => dialog.close() }, t("co.seeUpdates"));
   dialog.replaceChildren(el("div", { class: "co-form co-done", role: "status" },
     el("div", { class: "grabber", "aria-hidden": "true" }),
     el("p", { class: "co-check", "aria-hidden": "true" }, "✓"),
-    el("h2", { id: "checkout-title" }, t("co.thanks", { amount: rm(amount), name })),
+    el("h2", { id: "checkout-title" }, t(monthly ? "co.thanksMonthly" : "co.thanks", { amount: rm(amount), name })),
+    monthly ? el("p", {}, t("co.next", { date: dateShort(nowMs(clock() + PERIOD)) })) : null,
     el("p", { class: "note" }, t("co.receipt")),
-    done));
+    done, see));
   done.focus();
   dialog.addEventListener("close", () => onDone?.(), { once: true });
 }
+
+/** This donor's running sponsorship of a pet, if any. */
+export const planFor = (petId) => activePlans().find((p) => p.petId === petId);
 
 // Tap on the dimmed backdrop closes the sheet.
 dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });

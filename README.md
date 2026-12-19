@@ -16,9 +16,13 @@ Built for the Kaggle hackathon [PetFinder.my - AI Fur Good](https://www.kaggle.c
 
 - **For donors:** a feed ranked by need, a page per pet with an itemised 30-day goal, a sandbox
   checkout (DuitNow QR, FPX, Touch 'n Go, card), and a page on how money would reach the pet.
+- **Monthly sponsorships until adoption:** the amount is sized by the pet's expected wait. After
+  an adoption, the sponsor's choice applies: stop, or move on to the next pet in need. Sponsors get
+  updates, and the demo can skip ahead a month to show them.
 - **For rescuers:** a listing assistant that estimates the wait and the cost of care as they
   type, scores cover photos, and suggests only changes the evidence supports. The models run in the
-  browser, so nothing typed or uploaded leaves the device.
+  browser, so nothing typed or uploaded leaves the device. A finished listing can be published to
+  the sponsor feed (in the demo, on the same device only).
 - **Languages:** English, Bahasa Melayu, 中文 and தமிழ். The translations were written with an AI model and
   still need a native speaker's review.
 
@@ -34,6 +38,11 @@ Built for the Kaggle hackathon [PetFinder.my - AI Fur Good](https://www.kaggle.c
 | LightGBM | 0.750 | 0.380 | 1.360 |
 | + description text | 0.758 | 0.385 | 1.356 |
 | + cover-photo appeal | 0.766 | 0.401 | 1.347 |
+
+Monthly sponsorships, tested on the same held-out predictions: the model-sized amount would collect
+99.9% of the cost of care over 90 days, and 99–101% in every fifth of predicted risk. Assuming the
+same wait for every pet gives 91–106%; billing each month's goal gives 148%
+([results](reports/monthly_plan.json)).
 
 Known limits: the data is from about 2018–19 and has no dates; need is understated for people
 with a single listing; donor behaviour has only been simulated. The full analysis is in
@@ -80,6 +89,7 @@ uv run python need_score.py                        # need score
 uv run python photo_within.py                      # same-rescuer checks
 uv run python whatif_effects.py
 uv run python build_final.py vector+seg yes        # shipped stay model
+uv run python monthly_plan.py                      # monthly amounts, tested on held-out predictions
 uv run python feed_sim.py                          # simulated donors (synthetic)
 uv run python build_demo_pets.py                   # invented demo pets
 cd ../web && npm run parity && npm run parity:photo   # browser matches Python
@@ -91,6 +101,7 @@ cd ../web && npm run parity && npm run parity:photo   # browser matches Python
 |---|---|
 | `ml/` | Models, cost model, evaluation |
 | `web/` | Donor app and listing assistant (static, no server) |
+| `video/` | Records the demo video from the real app (Firefox and GStreamer) |
 | `notebooks/` | The Kaggle notebook and its source |
 | `reports/` | Results, charts, [user research](reports/kyc_malaysia.md), [money flow](reports/money_flow.md) |
 

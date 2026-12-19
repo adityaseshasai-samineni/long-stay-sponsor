@@ -27,7 +27,7 @@ for (const [code, d] of Object.entries({ ms, zh, ta })) {
   }
   // Functions must run with the same arguments English gets.
   const sample = { n: 3, m: 14, photos: 2, words: 12, item: "X", name: "Bobby", species: "S", age: "A",
-    state: "Selangor", wait: "W", goal: "RM100", items: "I", amount: "RM30", when: "today" };
+    state: "Selangor", wait: "W", goal: "RM100", items: "I", amount: "RM30", when: "today", pct: "50%", home: 1, many: true, dog: true };
   for (const [k, v] of Object.entries(d)) if (typeof v === "function") {
     try { if (typeof v(sample) !== "string") throw new Error("not a string"); }
     catch (e) { console.log(`${code}: ${k} fails: ${e.message}`); problems++; }

@@ -288,3 +288,12 @@ textarea { resize: vertical; line-height: 1.5; }
   .sheet { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 2px solid var(--ink); }
   .kennel-card { border: 2px solid var(--ink); }
 }
+
+/* Publish to the donor feed (assistant card) */
+.publish { margin-top: 0.9rem; display: grid; gap: 0.5rem; justify-items: start; }
+.publish-button {
+  min-height: 2.75rem; padding: 0.55rem 1.1rem; border-radius: 999px; border: 0; font: inherit; font-weight: 600;
+  background: var(--action); color: var(--action-ink); cursor: pointer; transition: var(--press);
+}
+.publish-button:active { transform: scale(0.97); }
+.publish-link { font-weight: 600; color: var(--action); }

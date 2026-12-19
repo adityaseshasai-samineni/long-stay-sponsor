@@ -1,0 +1,84 @@
+{
+ "plan": "90-day expected cost / expected payments (day 0, 30, 60 while still waiting)",
+ "data": "out-of-fold calibrated predictions, pets listed today, adoption day drawn inside the true class",
+ "draws": 50,
+ "coverage": {
+  "all listings": {
+   "listings": 14993,
+   "sized by predicted wait": 0.999,
+   "same wait for all": 1.0,
+   "first month's cost": 1.484
+  },
+  "dogs": {
+   "listings": 8132,
+   "sized by predicted wait": 0.999,
+   "same wait for all": 1.007,
+   "first month's cost": 1.491
+  },
+  "cats": {
+   "listings": 6861,
+   "sized by predicted wait": 1.0,
+   "same wait for all": 0.99,
+   "first month's cost": 1.473
+  },
+  "age 0-5 months": {
+   "listings": 9656,
+   "sized by predicted wait": 0.998,
+   "same wait for all": 0.981,
+   "first month's cost": 1.406
+  },
+  "age 6-23 months": {
+   "listings": 3145,
+   "sized by predicted wait": 0.999,
+   "same wait for all": 1.043,
+   "first month's cost": 1.671
+  },
+  "age 2 years or more": {
+   "listings": 2192,
+   "sized by predicted wait": 1.005,
+   "same wait for all": 1.034,
+   "first month's cost": 1.601
+  },
+  "shortest predicted waits (fifth)": {
+   "listings": 2999,
+   "sized by predicted wait": 0.994,
+   "same wait for all": 0.913,
+   "first month's cost": 1.306
+  },
+  "2nd fifth": {
+   "listings": 2998,
+   "sized by predicted wait": 0.992,
+   "same wait for all": 0.948,
+   "first month's cost": 1.376
+  },
+  "3rd fifth": {
+   "listings": 2999,
+   "sized by predicted wait": 1.001,
+   "same wait for all": 0.987,
+   "first month's cost": 1.424
+  },
+  "4th fifth": {
+   "listings": 2998,
+   "sized by predicted wait": 1.005,
+   "same wait for all": 1.024,
+   "first month's cost": 1.523
+  },
+  "longest predicted waits (fifth)": {
+   "listings": 2999,
+   "sized by predicted wait": 1.0,
+   "same wait for all": 1.06,
+   "first month's cost": 1.64
+  }
+ },
+ "monthly_rm_single_pets": {
+  "p10": 32.5,
+  "p25": 48.2,
+  "p50": 89.0,
+  "p75": 123.9,
+  "p90": 143.6
+ },
+ "mean_payments_first_90_days": {
+  "predicted": 1.902,
+  "observed": 1.902
+ }
+}
