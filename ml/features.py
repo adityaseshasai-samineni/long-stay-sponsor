@@ -46,14 +46,13 @@ def load_train() -> pd.DataFrame:
 
 
 def photo_signals() -> pd.DataFrame:
-    """Cover-photo appeal and image statistics per PetID, written by ml/build_photo.py.
-    They are derived from the competition photos, so they are not in the public repository.
-    LSS_PHOTO can point to a copy (e.g. a dataset attached to the Kaggle notebook)."""
+    """Cover-photo appeal and image statistics per PetID, written by ml/build_photo.py or
+    ml/score_photos.py. They are derived from the competition photos, so they are not in
+    the public repository."""
     found = [p for p in (ROOT / "artifacts" / "photo" / "adopt_appeal.csv",
-                         ROOT / "ml" / "data" / "adopt_photo_signals.csv.gz",
-                         Path(os.environ.get("LSS_PHOTO", ""))) if p.is_file()]
+                         ROOT / "ml" / "data" / "adopt_photo_signals.csv.gz") if p.is_file()]
     if not found:
-        raise FileNotFoundError("photo scores not found: run ml/build_photo.py (see README) or set LSS_PHOTO")
+        raise FileNotFoundError("photo scores not found: run ml/score_photos.py")
     return pd.read_csv(found[0])
 
 

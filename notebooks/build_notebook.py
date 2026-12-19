@@ -29,13 +29,16 @@ concrete, costed sponsorship goal and a place in a donor feed ranked by need.
 Everything is validated with folds **grouped by rescuer**. The final model runs in the
 browser as ONNX (about 240 KB compressed), so serving costs close to nothing.
 
-*Rough version (week 6). The photo model's own training (section 8) is summarised from
-the project's scripts; the final version will run it here too.*
+*Rough version. Every cover photo is scored here with the shipped photo model; that
+model's own training (section 8) is summarised from the project's scripts.*
+
+**To run:** attach the *PetFinder.my Adoption Prediction* competition data and turn internet on
+(the first cell fetches the project code from GitHub).
 """)
 
 md("## 1. Setup")
 code("""
-import contextlib, io, json, os, shutil, subprocess, sys, time, warnings
+import contextlib, io, json, os, shutil, subprocess, sys, tempfile, time, warnings
 from pathlib import Path
 
 # Library deprecation notices only; they also print local file paths.
@@ -43,6 +46,7 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 REPO_URL = "https://github.com/adityaseshasai-samineni/long-stay-sponsor.git"
+WORK = Path(tempfile.gettempdir()) / "long-stay-sponsor"  # not /kaggle/working: nothing derived from the data is saved as output
 
 def shallow(root, pattern, depth=4):
     root = Path(root)
@@ -55,12 +59,13 @@ def find_repo():
         if (p / "ml" / "features.py").exists():
             return p
     for f in shallow("/kaggle/input", "ml/features.py"):      # attached as a Kaggle dataset
-        dst = Path("/kaggle/working/lss")
+        dst = WORK
         shutil.copytree(f.parents[1], dst, dirs_exist_ok=True) # inputs are read-only
         return dst
     if REPO_URL:
-        subprocess.run(["git", "clone", "--depth", "1", REPO_URL, "/kaggle/working/lss"], check=True)
-        return Path("/kaggle/working/lss")
+        if not (WORK / "ml" / "features.py").exists():
+            subprocess.run(["git", "clone", "-q", "--depth", "1", REPO_URL, str(WORK)], check=True)
+        return WORK
     raise FileNotFoundError("project code not found: attach it as a dataset or set REPO_URL")
 
 REPO = find_repo()
@@ -76,8 +81,14 @@ def find_adoption_data():
     raise FileNotFoundError("attach the PetFinder.my Adoption Prediction data")
 
 os.environ["LSS_RAW"] = str(find_adoption_data())
-for f in shallow("/kaggle/input", "adopt_photo_signals.csv.gz"):   # cover-photo scores (section 8)
-    os.environ["LSS_PHOTO"] = str(f)
+if not (REPO / "artifacts/photo/adopt_appeal.csv").exists() and not (REPO / "ml/data/adopt_photo_signals.csv.gz").exists():
+    # Score every cover photo with the model the website ships (section 8).
+    try:
+        import onnxruntime
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "onnxruntime"], check=True)
+    print(subprocess.run([sys.executable, str(REPO / "ml/score_photos.py")], check=True,
+                         capture_output=True, text=True).stdout.strip())
 sys.path.insert(0, str(REPO / "ml"))
 
 import matplotlib.pyplot as plt
