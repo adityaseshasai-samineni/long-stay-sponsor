@@ -33,145 +33,145 @@
  },
  "share_to_100plus_day_pets": {
   "newest": {
-   "p5": 0.195,
-   "median": 0.263,
-   "p95": 0.309
+   "p5": 0.224,
+   "median": 0.293,
+   "p95": 0.341
   },
   "random": {
-   "p5": 0.375,
-   "median": 0.428,
-   "p95": 0.466
+   "p5": 0.42,
+   "median": 0.474,
+   "p95": 0.517
   },
   "appeal": {
-   "p5": 0.149,
-   "median": 0.206,
-   "p95": 0.302
+   "p5": 0.213,
+   "median": 0.254,
+   "p95": 0.317
   },
   "need": {
-   "p5": 0.569,
-   "median": 0.75,
-   "p95": 0.851
+   "p5": 0.703,
+   "median": 0.833,
+   "p95": 0.9
   },
   "need, rotating": {
-   "p5": 0.507,
-   "median": 0.645,
-   "p95": 0.749
+   "p5": 0.625,
+   "median": 0.745,
+   "p95": 0.822
   }
  },
  "compared_with_newest_first": {
   "random": {
    "points_more_to_100plus_day_pets": {
-    "p5": 10.731,
-    "median": 16.561,
-    "p95": 23.25
+    "p5": 12.461,
+    "median": 17.997,
+    "p95": 24.961
    },
    "worlds_with_more_to_100plus_day_pets": 1.0,
    "raised_ratio": {
-    "p5": 0.92,
-    "median": 1.01,
-    "p95": 1.131
+    "p5": 0.926,
+    "median": 1.027,
+    "p95": 1.144
    },
-   "worlds_that_raise_at_least_as_much": 0.578,
+   "worlds_that_raise_at_least_as_much": 0.695,
    "money_reaching_100plus_day_pets_ratio": {
-    "p5": 1.331,
-    "median": 1.662,
-    "p95": 2.184
+    "p5": 1.369,
+    "median": 1.667,
+    "p95": 2.25
    },
    "care_cost_covered_ratio": {
-    "p5": 0.971,
-    "median": 1.077,
-    "p95": 1.208
+    "p5": 0.98,
+    "median": 1.097,
+    "p95": 1.224
    }
   },
   "appeal": {
    "points_more_to_100plus_day_pets": {
-    "p5": -12.104,
-    "median": -5.235,
-    "p95": 5.549
+    "p5": -9.316,
+    "median": -3.724,
+    "p95": 5.327
    },
-   "worlds_with_more_to_100plus_day_pets": 0.138,
+   "worlds_with_more_to_100plus_day_pets": 0.188,
    "raised_ratio": {
-    "p5": 0.982,
-    "median": 1.22,
-    "p95": 2.295
+    "p5": 0.991,
+    "median": 1.317,
+    "p95": 2.736
    },
-   "worlds_that_raise_at_least_as_much": 0.927,
+   "worlds_that_raise_at_least_as_much": 0.943,
    "money_reaching_100plus_day_pets_ratio": {
-    "p5": 0.68,
-    "median": 0.996,
-    "p95": 2.322
+    "p5": 0.809,
+    "median": 1.162,
+    "p95": 2.575
    },
    "care_cost_covered_ratio": {
-    "p5": 0.995,
-    "median": 1.212,
-    "p95": 2.261
+    "p5": 1.025,
+    "median": 1.346,
+    "p95": 2.738
    }
   },
   "need": {
    "points_more_to_100plus_day_pets": {
-    "p5": 27.996,
-    "median": 48.791,
-    "p95": 62.063
+    "p5": 38.678,
+    "median": 53.999,
+    "p95": 65.312
    },
    "worlds_with_more_to_100plus_day_pets": 1.0,
    "raised_ratio": {
-    "p5": 0.382,
-    "median": 0.806,
-    "p95": 1.032
+    "p5": 0.405,
+    "median": 0.831,
+    "p95": 1.038
    },
-   "worlds_that_raise_at_least_as_much": 0.145,
+   "worlds_that_raise_at_least_as_much": 0.158,
    "money_reaching_100plus_day_pets_ratio": {
-    "p5": 1.269,
-    "median": 2.102,
-    "p95": 3.124
+    "p5": 1.284,
+    "median": 2.207,
+    "p95": 3.101
    },
    "care_cost_covered_ratio": {
-    "p5": 0.416,
-    "median": 0.872,
-    "p95": 1.127
+    "p5": 0.433,
+    "median": 0.904,
+    "p95": 1.129
    }
   },
   "need, rotating": {
    "points_more_to_100plus_day_pets": {
-    "p5": 22.003,
-    "median": 38.62,
-    "p95": 51.107
+    "p5": 31.321,
+    "median": 44.964,
+    "p95": 55.79
    },
    "worlds_with_more_to_100plus_day_pets": 1.0,
    "raised_ratio": {
-    "p5": 0.877,
-    "median": 1.014,
-    "p95": 1.1
+    "p5": 0.92,
+    "median": 1.031,
+    "p95": 1.125
    },
-   "worlds_that_raise_at_least_as_much": 0.623,
+   "worlds_that_raise_at_least_as_much": 0.73,
    "money_reaching_100plus_day_pets_ratio": {
-    "p5": 1.818,
-    "median": 2.476,
-    "p95": 3.354
+    "p5": 2.038,
+    "median": 2.592,
+    "p95": 3.499
    },
    "care_cost_covered_ratio": {
-    "p5": 0.942,
-    "median": 1.085,
-    "p95": 1.186
+    "p5": 0.976,
+    "median": 1.104,
+    "p95": 1.215
    }
   }
  },
  "what_moves_raised_ratio_(rank correlation)": {
-  "pull of an appealing photo": -0.23,
-  "how well we predict appeal": -0.31,
-  "donors a day": 0.41,
-  "chance to look at one more pet": -0.12,
-  "chance to sponsor a pet seen": -0.07,
-  "size of gifts": 0.12,
-  "share who only look at dogs": -0.19
+  "pull of an appealing photo": 0.07,
+  "how well we predict appeal": -0.27,
+  "donors a day": 0.37,
+  "chance to look at one more pet": 0.0,
+  "chance to sponsor a pet seen": 0.06,
+  "size of gifts": 0.17,
+  "share who only look at dogs": -0.14
  },
  "what_moves_points_to_100plus_day_pets_(rank correlation)": {
-  "pull of an appealing photo": 0.01,
-  "how well we predict appeal": 0.06,
-  "donors a day": -0.72,
-  "chance to look at one more pet": -0.47,
-  "chance to sponsor a pet seen": -0.17,
-  "size of gifts": -0.21,
-  "share who only look at dogs": 0.06
+  "pull of an appealing photo": 0.06,
+  "how well we predict appeal": 0.03,
+  "donors a day": -0.64,
+  "chance to look at one more pet": -0.51,
+  "chance to sponsor a pet seen": -0.08,
+  "size of gifts": -0.13,
+  "share who only look at dogs": 0.11
  }
 }

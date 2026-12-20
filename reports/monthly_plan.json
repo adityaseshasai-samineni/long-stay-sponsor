@@ -2,85 +2,97 @@
  "plan": "90-day expected cost / expected payments (day 0, 30, 60 while still waiting)",
  "data": "out-of-fold calibrated predictions, pets listed today, adoption day drawn inside the true class",
  "draws": 50,
- "coverage_individual_rescuer_prices": 0.999,
- "monthly_rm_single_pets_individual_median": 143.1,
+ "coverage_individual_rescuer_prices": 0.998,
+ "monthly_rm_single_pets_individual_median": 143.2,
  "coverage": {
   "all listings": {
    "listings": 14993,
-   "sized by predicted wait": 0.999,
+   "sized by predicted wait": 0.998,
    "same wait for all": 1.0,
-   "first month's cost": 1.484
+   "first month's cost": 1.485
   },
   "dogs": {
    "listings": 8132,
-   "sized by predicted wait": 0.999,
+   "sized by predicted wait": 0.997,
    "same wait for all": 1.007,
-   "first month's cost": 1.491
+   "first month's cost": 1.493
   },
   "cats": {
    "listings": 6861,
-   "sized by predicted wait": 1.0,
+   "sized by predicted wait": 1.001,
    "same wait for all": 0.99,
    "first month's cost": 1.473
   },
   "age 0-5 months": {
    "listings": 9656,
-   "sized by predicted wait": 0.998,
+   "sized by predicted wait": 0.997,
    "same wait for all": 0.981,
-   "first month's cost": 1.406
+   "first month's cost": 1.407
   },
   "age 6-23 months": {
    "listings": 3145,
-   "sized by predicted wait": 0.999,
+   "sized by predicted wait": 1.0,
    "same wait for all": 1.043,
-   "first month's cost": 1.671
+   "first month's cost": 1.672
   },
   "age 2 years or more": {
    "listings": 2192,
-   "sized by predicted wait": 1.005,
+   "sized by predicted wait": 1.002,
    "same wait for all": 1.034,
-   "first month's cost": 1.601
+   "first month's cost": 1.604
+  },
+  "rescuer's first listing": {
+   "listings": 5595,
+   "sized by predicted wait": 1.007,
+   "same wait for all": 1.029,
+   "first month's cost": 1.563
+  },
+  "rescuer with 30+ earlier listings": {
+   "listings": 2167,
+   "sized by predicted wait": 0.989,
+   "same wait for all": 0.984,
+   "first month's cost": 1.372
   },
   "shortest predicted waits (fifth)": {
    "listings": 2999,
-   "sized by predicted wait": 0.994,
-   "same wait for all": 0.913,
-   "first month's cost": 1.306
+   "sized by predicted wait": 0.992,
+   "same wait for all": 0.916,
+   "first month's cost": 1.299
   },
   "2nd fifth": {
    "listings": 2998,
-   "sized by predicted wait": 0.992,
-   "same wait for all": 0.948,
-   "first month's cost": 1.376
+   "sized by predicted wait": 0.988,
+   "same wait for all": 0.938,
+   "first month's cost": 1.336
   },
   "3rd fifth": {
    "listings": 2999,
-   "sized by predicted wait": 1.001,
+   "sized by predicted wait": 1.007,
    "same wait for all": 0.987,
-   "first month's cost": 1.424
+   "first month's cost": 1.436
   },
   "4th fifth": {
    "listings": 2998,
-   "sized by predicted wait": 1.005,
-   "same wait for all": 1.024,
-   "first month's cost": 1.523
+   "sized by predicted wait": 1.003,
+   "same wait for all": 1.02,
+   "first month's cost": 1.524
   },
   "longest predicted waits (fifth)": {
    "listings": 2999,
-   "sized by predicted wait": 1.0,
-   "same wait for all": 1.06,
-   "first month's cost": 1.64
+   "sized by predicted wait": 0.997,
+   "same wait for all": 1.064,
+   "first month's cost": 1.65
   }
  },
  "monthly_rm_single_pets": {
-  "p10": 32.5,
-  "p25": 48.2,
-  "p50": 89.0,
+  "p10": 32.3,
+  "p25": 47.8,
+  "p50": 89.2,
   "p75": 123.9,
-  "p90": 143.6
+  "p90": 144.9
  },
  "mean_payments_first_90_days": {
-  "predicted": 1.902,
+  "predicted": 1.901,
   "observed": 1.902
  }
 }

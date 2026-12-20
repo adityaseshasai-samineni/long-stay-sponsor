@@ -88,7 +88,7 @@ export default {
   "how.checks.h": "防止假刊登和抄袭的检查",
   "how.checks.p": "每条新刊登都会与之前的刊登比较。如果照片或描述与另一位救援者的相同，或费用异常高，PetFinder.my 的工作人员会先查看，然后才进入列表。任何人都可以举报刊登，检查完成前相关付款会暂缓。每个人的付款次数有限制，以防有人用来测试盗刷的银行卡。",
   "how.demo.h": "这个演示模拟了哪些部分",
-  "how.demo.p": "付款、向救援者付款、救援者审核、收据和赞助者姓名都是模拟的，宠物也是虚构的。预测的等待时间、需要程度和目标金额是模型的真实输出，该模型用 14,993 条过去的 PetFinder.my 刊登训练。",
+  "how.demo.p": "付款、向救援者付款、救援者审核、收据和赞助者姓名都是模拟的，宠物也是虚构的。预测的等待时间、需要程度和目标金额是模型的真实输出，该模型用 14,993 条过去的 PetFinder.my 刊登训练。本演示没有服务器：您的赞助和刊登只保存在这个浏览器中。",
   "how.link": "你的捐款如何送到宠物身上",
 
   // Week 7: monthly sponsorships, updates, publishing from the assistant
@@ -163,6 +163,12 @@ export default {
   "opt.carerHome": "我自己，在家照顾",
   "opt.carerShelter": "收容所或救援团体",
   "hint.carer": "用来决定价格。收容所批量购买食物，并使用低价诊所。",
+  "f.earlier": "您以前刊登过多少只宠物？",
+  "opt.earlier0": "没有，这是第一次",
+  "opt.earlier1": "1 至 4 只",
+  "opt.earlier5": "5 至 29 只",
+  "opt.earlier30": "30 只或以上",
+  "hint.earlier": "在过去的刊登中，首次刊登的宠物等待得更久。正式推出后，PetFinder.my 会根据您的账户自动填写。",
   "pub.checking": "正在检查是否有抄袭的照片和文字…",
   "pub.repost": "这条刊登和你已发布的 {name} 使用了同一张照片。",
   "pub.samePet": "同一只宠物：更新那条刊登",

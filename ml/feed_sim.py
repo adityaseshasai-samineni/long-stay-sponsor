@@ -18,7 +18,7 @@ Assumed (varied in the sensitivity runs):
     which correlates with it at r (r = the photo model's measured out-of-sample
     correlation with Pawpularity, plus a more optimistic value);
   * fully funded pets leave the feed; adopted pets leave the feed;
-  * only listings that meet the sponsor-feed bar (3+ photos, 20+ words; ml/need.py)
+  * only listings that meet the sponsor-feed bar (ml/need.py)
     are in the feed, for every ranker. Ineligible pets can still be adopted.
 
 What the rankers may use: predictions, time listed, funding so far, impressions.
@@ -35,7 +35,7 @@ Outcome metrics (per run, then mean and SD over seeds):
                     to the rescuer's general fund: not lost, but not targeted)
   long_share_of_money  share of donated money that went to real long-stayers
   fast_share_of_money  share that went to pets adopted within 7 days
-  sparse_share_of_money  share that went to eligible listings with only 3-4 photos
+  sparse_share_of_money  share that went to eligible listings with fewer than 5 photos
   long_funded       share of real long-stayers (class 4) that got any sponsorship
   long_low_funded   same, for long-stayers in the bottom third of predicted appeal
   gini              inequality of funding/real-cost across pets that had costs

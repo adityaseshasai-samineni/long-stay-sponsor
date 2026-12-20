@@ -238,23 +238,39 @@ md("""
 
 The goals are built from probabilities, so calibration matters more than ranking. The
 calibrator is a multinomial logistic regression on the log-probabilities plus five listing
-segments (no photo, very young, 6–36 months, groups of 4+, cats). Here it is
-cross-fitted: each fold's calibrator never sees that fold.
+segments (no photo, very young, 6–36 months, groups of 4+, cats) and the rescuer's history:
+how many pets they had listed before this one. Here it is cross-fitted: each fold's
+calibrator never sees that fold.
+
+**Why history, and how without cheating.** Pets from people with few listings wait longer, and the
+listing itself doesn't show it. PetFinder.my knows the count when a pet is posted, but this data has no
+dates, and a rescuer's *total* would leak the future: someone who goes on to list 30 pets also had a
+first one. So each rescuer's listings are put in a **random order**, and the calibrator sees only how
+many came before. That is right on average if the order says nothing about the wait, which can't be
+checked here. The project's script repeats it with ten random orders; below, the first one.
 """)
 code("""
-from calibrate_stay import Vector
+from features import earlier_listings
+from need_score import HISTORY, cross_calibrate
 
-seg = calibration_segments(df).to_numpy(float)
 P_raw = oof["+ photo appeal"]
-P = np.zeros_like(P_raw); need = np.zeros_like(need_raw)
-from need import standardize_segments
-seg_cols = list(calibration_segments(df).columns)
-for f, (_, va) in enumerate(folds):
-    other = np.setdiff1d(np.arange(len(y)), va)
-    cal = Vector(True).fit(P_raw[other], y[other], seg[other])
-    P[va] = cal.predict(P_raw[va], seg[va])
-    need[va] = cal.predict(need_raw[va], standardize_segments(seg[va], seg_cols))
+earlier = earlier_listings(df)
+P_old, need_old = cross_calibrate(P_raw, need_raw, y, groups, df)         # without history
+P, need = cross_calibrate(P_raw, need_raw, y, groups, df, earlier)        # with history: used in the app
 p_long = P[:, LONG_STAY]
+
+hist = {}
+for name, p_, n_ in [("without history", P_old, need_old), ("with history (used in the app)", P, need)]:
+    s_ = pd.DataFrame([score(y[va], p_[va], y[tr]) for tr, va in folds])
+    hist[name] = {"AUC 100+ days": s_.auc_long_stay.mean(), "QWK": s_.qwk_ev.mean(), "log loss": s_.logloss.mean(),
+                  "need score, AUC": np.mean([roc_auc_score(is_long[va], n_[va, LONG_STAY]) for _, va in folds]), "folds": s_.logloss}
+better = (hist["with history (used in the app)"]["folds"] < hist["without history"]["folds"]).sum()
+print(f"history lowers log loss in {better} of 5 folds")
+display(pd.DataFrame(hist).T.drop(columns="folds").astype(float).style.format("{:.3f}"))
+in_group = {k: (earlier >= a) & (earlier <= b) for k, (a, b) in HISTORY.items()}
+display(pd.DataFrame({k: {"listings": m.sum(), "waited 100+ days": is_long[m].mean(), "predicted without history": P_old[m, LONG_STAY].mean(),
+                          "predicted with history": p_long[m].mean()} for k, m in in_group.items()}).T.style.format(
+    {"listings": "{:.0f}"} | {c: "{:.1%}" for c in ("waited 100+ days", "predicted without history", "predicted with history")}))
 
 SEGS = {"no photo": df.PhotoAmt == 0, "age 0–2 months": df.Age <= 2, "age 6–12 months": df.Age.between(6, 12),
         "group of 4+": df.Quantity >= 4, "dogs": df.Type == 1, "cats": df.Type == 2}
@@ -277,10 +293,13 @@ plt.show()
 """)
 
 md("""
-**Reading it:** the raw model is already well calibrated overall, with an average error
+**Reading it:** history is worth more than the text and the photo together, in log loss and in AUC. Without it,
+first listings are understated by about 8 points and pets from busy rescuers overstated by about 10.
+
+The raw model is already well calibrated overall, with an average error
 around one percentage point. Whether the calibrator nudges that up or down depends on how
 the folds fall, so we claim no gain there. Its job is the table above: removing the bias in
-specific groups, such as listings with no photo, so that no group's goals are systematically off.
+specific groups, such as listings with no photo or a rescuer's first listing, so that no group's goals are systematically off.
 """)
 
 md("""
@@ -290,7 +309,11 @@ If the feed ranked pets by the plain prediction, a listing with no photo would j
 queue, and a rescuer could move their pet up by uploading *less*. The need score answers a
 different question: *how long would this pet wait if its listing were presented normally?*
 It runs the same model with the listing effort (photos, description, name, appeal) set to a
-standard value. Pets also need 3+ photos and 20+ words to enter the feed.
+standard value.
+
+Pets also need one photo and ten words to enter the feed. Our first version asked for 3 photos and 20 words.
+That sounds reasonable, but section 7 finds no clear benefit from more photos or longer text, and the cell
+below shows what that bar would have cost.
 """)
 code("""
 photos = df["PhotoAmt"].to_numpy()
@@ -304,13 +327,21 @@ def summary(s):
             "waited 100+ days, top 10%": is_long[top].mean()}
 
 out = pd.DataFrame({"plain prediction": summary(p_long), "need score": summary(need_long)}).T
-print(f"eligible for the feed: {elig.mean():.0%} of listings, {elig[is_long == 1].mean():.0%} of long-stayers")
+words = X_tab["desc_words"].to_numpy()
+for name, ok in [("3 photos and 20 words (first version)", (photos >= 3) & (words >= 20)), ("1 photo and 10 words (used in the app)", elig)]:
+    print(f"{name}: lets in {ok.mean():.0%} of listings and {ok[is_long == 1].mean():.0%} of the pets that waited 100+ days")
+top = need_long >= np.quantile(need_long, 0.9); top_old = need_old[:, LONG_STAY] >= np.quantile(need_old[:, LONG_STAY], 0.9)
+print(f"rescuers' first listings: {(earlier == 0).mean():.0%} of all listings, {(earlier[top] == 0).mean():.0%} of the top tenth by need ({(earlier[top_old] == 0).mean():.0%} without history)")
 out.style.format("{:.3f}")
 """)
 md("""
 The need score gives up some accuracy and in return stops rewarding weak listings: the
-no-photo share of the top 10% drops from about 13% to 2%, and the link with photo count
-nearly disappears.
+no-photo share of the top 10% drops from about 13% to 4%, and most of the link with photo count
+disappears.
+
+**A side effect to watch:** first listings now fill most of the top tenth, because they really do wait longer.
+That would also reward opening a new account. At launch the count has to follow the person who passed the
+identity check, not the account.
 """)
 
 md("""
@@ -380,7 +411,7 @@ code("""
 ART = REPO / "artifacts"; ART.mkdir(exist_ok=True)
 pd.DataFrame(P, columns=[f"p{k}" for k in range(5)]).assign(PetID=df.PetID, y=y).to_csv(
     ART / "oof_cal_vector_seg_text.csv", index=False)
-pd.DataFrame({"PetID": df.PetID, "p_long_full": p_long, "p_long_need": need_long, "eligible": elig,
+pd.DataFrame({"PetID": df.PetID, "p_long_full": p_long, "p_long_need": need_long, "eligible": elig, "earlier": earlier,
               **{f"need_p{k}": need[:, k] for k in range(5)}}).to_csv(ART / "oof_need.csv", index=False)
 
 def run(module, *args):
@@ -503,6 +534,8 @@ display(pd.DataFrame(fm["inputs"]).rename(index={"share_who_give": "visitors who
 pd.DataFrame({
     "raised, RM": f.loc["raised_rm"], "payment fees, RM": f.loc["payment_fees_rm"],
     "hosting at 10,000 visitors a month, RM": fm["hosting_rm_per_1000_visitors"]["10,000 visitors a month"],
+    "staff time and identity checks, RM": {c: v["central"]["total_rm"] for c, v in fm["staff_per_1000_visitors"].items()},
+    "share left for pets": {c: v["central"] for c, v in fm["share_left_for_pets_at_10000_visitors"].items()},
     "days of food and care for one pet at home": {c: v["individual"] for c, v in fm["pet_days_of_food_and_care_per_1000_visitors"].items()},
     "share of funds from monthly sponsors": f.loc["from_monthly_share"],
 }).T.style.format("{:,.2f}").set_caption("Per 1,000 visitors")
@@ -513,9 +546,14 @@ for k, v in inputs["sources"].items():
 """)
 md("""
 **Reading it:** the range is wide because nobody has measured giving on this platform. Two things hold
-across it. Hosting is tiny next to the funds, so the real running cost is the payment fee. And a
+across it. Hosting is tiny next to the funds, so the real running costs are payment fees and people's time. And a
 small share of monthly sponsors brings in a large share of the money, which is why the app offers
-monthly first. Time to review flagged listings is not included (about 2 in 100 new listings).
+monthly first.
+
+**People cost more than computers.** Staff time and identity checks come to far more than hosting, and in the
+low case they take a large share of what is raised. So identity checks should start only once a pet has
+gifts waiting, and the checks need funding from tips or PetFinder.my's own budget. The minutes per
+check are our assumptions.
 """)
 
 md("""
@@ -539,24 +577,19 @@ md("""
 ## 14. Where the model is wrong
 """)
 code("""
-size = pd.Series(groups).map(per_rescuer).to_numpy()
+size = pd.Series(groups).map(per_rescuer).to_numpy()  # the total, known only afterwards: a check, not an input
 segs = {"dogs": df.Type == 1, "cats": df.Type == 2, "0–3 months": df.Age <= 3, "3+ years": df.Age >= 36,
-        "no photo": df.PhotoAmt == 0, "group of 4+": df.Quantity >= 4, "rescuer with 1 listing": size == 1,
-        "rescuer with 30+ listings": size >= 30, "outside Selangor/KL": ~df.State.isin([41326, 41401])}
+        "no photo": df.PhotoAmt == 0, "group of 4+": df.Quantity >= 4, "rescuer's only listing": size == 1,
+        "rescuer with 30+ in total": size >= 30, "outside Selangor/KL": ~df.State.isin([41326, 41401])}
 pd.DataFrame({k: {"listings": int(m.sum()), "AUC 100+ days": roc_auc_score(is_long[m], p_long[m]),
                   "observed 100+": is_long[m].mean(), "predicted 100+": p_long[m].mean()}
               for k, m in ((k, np.asarray(v)) for k, v in segs.items())}).T.style.format(
     {"listings": "{:.0f}", "AUC 100+ days": "{:.3f}", "observed 100+": "{:.1%}", "predicted 100+": "{:.1%}"})
 """)
 md("""
-**The biggest miss is rescuer size.** Within species, age and group size, predictions match
-what happened. But pets from people with a single listing wait 100+ days far more often than
-predicted, and pets from busy rescuers less often. The model never sees who posts a listing,
-so it can't know. Adding the rescuer's listing count raised AUC by about 0.02 in an early
-test, but this data has no dates: the count includes listings posted *after* each pet, which
-leaks the future, so it was left out. PetFinder.my knows each rescuer's history at posting
-time, so this is the first feature to add with live data. Until then, need is understated
-for people with a single listing.
+**The biggest miss was rescuer history, and it is mostly fixed.** Before section 5's correction, people whose pet
+was their only listing had 32% predicted against 44% observed. Most of that gap has closed. What is left can't
+be fixed at posting time: nobody knows yet whether a first-time rescuer will list again.
 """)
 code("""
 from cv import ev_cut_classes
@@ -583,7 +616,8 @@ md("""
   better than the exact probabilities.
 - **Waits are in bands**, not exact days. Days in care assume pets are adopted evenly within each band,
   and nothing is known after day 100.
-- **First-time rescuers are understated** (section 14). They are most of the people who list.
+- **Rescuer history rests on an assumption:** the data has no dates, so the order of each rescuer's listings is
+  random here (section 5). If people's first pets differ from their later ones, the correction will be off.
 - **The within-rescuer estimates are still observational.** They remove what is constant
   about a rescuer, not what changes between their listings.
 - **Photo appeal was learned from page views** of another PetFinder.my product (Pawpularity),
@@ -598,7 +632,7 @@ md("""
 
 1. **Calibration every month:** of pets predicted to wait 100+ days with 30% chance, do about 30% wait? Refit the
    calibrator first, and the model only if ranking (AUC) also drops.
-2. **Rescuer history:** add the number of earlier listings, known at posting time on the live site.
+2. **Rescuer history:** refit the correction with the real number of earlier listings, known at posting time.
 3. **The feed order:** show a share of visitors newest-first, and compare total raised and money reaching
    long waits. That replaces section 11 with real donors.
 4. **Giving:** share of visitors who give, gift size, and how long monthly sponsors stay. That replaces the

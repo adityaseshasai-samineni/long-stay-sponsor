@@ -133,7 +133,7 @@ export default {
     photos ? `再添加 ${photos} 张照片` : null,
     words ? `再写 ${words} 个词` : null,
   ].filter(Boolean).join("，并") + "。",
-  "sponsor.bar": "刊登需要 3 张照片和至少 20 个词的描述，让赞助人知道他们在帮助谁。",
+  "sponsor.bar": "刊登需要至少 1 张照片和 10 个词的描述，让赞助人知道他们在帮助谁。",
 
   "goal.title": "未来 30 天的照顾费用",
   "goal.range": "大约在 {lo} 至 {hi} 之间，取决于它何时被领养。",

@@ -88,7 +88,7 @@ export default {
   "how.checks.h": "Checks against fakes and copies",
   "how.checks.p": "Every new listing is compared with earlier ones. If a photo or description matches another rescuer's, or the cost is unusually high, a person at PetFinder.my looks at it before it reaches the feed. Anyone can report a listing, and its payouts are held until it has been checked. The number of payments per person is limited, which stops stolen cards being tested.",
   "how.demo.h": "What this demo simulates",
-  "how.demo.p": "Payments, payouts, rescuer checks, receipts and sponsor names are simulated, and the pets are invented. The predicted waits, need and goals are real output from a model trained on 14,993 past PetFinder.my listings.",
+  "how.demo.p": "Payments, payouts, rescuer checks, receipts and sponsor names are simulated, and the pets are invented. The predicted waits, need and goals are real output from a model trained on 14,993 past PetFinder.my listings. This demo has no server: what you sponsor or publish is saved only in this browser.",
   "how.link": "How your money reaches the pet",
 
   // Week 7: monthly sponsorships, updates, publishing from the assistant
@@ -163,6 +163,12 @@ export default {
   "opt.carerHome": "Me, at home",
   "opt.carerShelter": "A shelter or rescue group",
   "hint.carer": "Sets the prices. Shelters buy food in bulk and use low-cost clinics.",
+  "f.earlier": "How many pets have you listed before?",
+  "opt.earlier0": "None, this is my first",
+  "opt.earlier1": "1 to 4",
+  "opt.earlier5": "5 to 29",
+  "opt.earlier30": "30 or more",
+  "hint.earlier": "In past listings, people's first pets waited longer. At launch, PetFinder.my would fill this in from your account.",
   "pub.checking": "Checking for copied photos and text…",
   "pub.repost": "This has the same photo as {name}, which you have already published.",
   "pub.samePet": "Same pet: update that listing",

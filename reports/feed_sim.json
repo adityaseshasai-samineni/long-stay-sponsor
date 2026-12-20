@@ -57,1690 +57,1690 @@
     "base": {
       "newest": {
         "raised": {
-          "mean": 135910.6356,
-          "sd": 1983.9008
+          "mean": 134682.5959,
+          "sd": 1836.4416
         },
         "matched_share": {
-          "mean": 0.0603,
-          "sd": 0.001
+          "mean": 0.0353,
+          "sd": 0.0004
         },
         "surplus_share": {
           "mean": 0.0946,
-          "sd": 0.0017
+          "sd": 0.0015
         },
         "long_funded": {
-          "mean": 0.2302,
-          "sd": 0.0056
+          "mean": 0.1317,
+          "sd": 0.0042
         },
         "long_low_funded": {
-          "mean": 0.2118,
-          "sd": 0.0176
+          "mean": 0.1303,
+          "sd": 0.0078
         },
         "long_share_of_money": {
-          "mean": 0.2737,
-          "sd": 0.0112
+          "mean": 0.2978,
+          "sd": 0.0143
         },
         "fast_share_of_money": {
-          "mean": 0.189,
-          "sd": 0.0123
+          "mean": 0.1848,
+          "sd": 0.0099
         },
         "sparse_share_of_money": {
-          "mean": 0.4789,
-          "sd": 0.0196
+          "mean": 0.6781,
+          "sd": 0.0225
         },
         "pets_funded_any": {
           "mean": 0.1132,
-          "sd": 0.0005
+          "sd": 0.0006
         },
         "gini": {
-          "mean": 0.944,
-          "sd": 0.0055
+          "mean": 0.9681,
+          "sd": 0.0038
         }
       },
       "random": {
         "raised": {
-          "mean": 136038.9724,
-          "sd": 2838.5337
+          "mean": 137211.1627,
+          "sd": 3344.8588
         },
         "matched_share": {
-          "mean": 0.0644,
-          "sd": 0.0014
-        },
-        "surplus_share": {
-          "mean": 0.0329,
-          "sd": 0.0019
-        },
-        "long_funded": {
-          "mean": 0.3778,
-          "sd": 0.0165
-        },
-        "long_low_funded": {
-          "mean": 0.366,
-          "sd": 0.0264
-        },
-        "long_share_of_money": {
-          "mean": 0.422,
-          "sd": 0.0153
-        },
-        "fast_share_of_money": {
-          "mean": 0.0415,
-          "sd": 0.0066
-        },
-        "sparse_share_of_money": {
-          "mean": 0.4717,
-          "sd": 0.0078
-        },
-        "pets_funded_any": {
-          "mean": 0.1118,
+          "mean": 0.0384,
           "sd": 0.001
         },
+        "surplus_share": {
+          "mean": 0.0317,
+          "sd": 0.0026
+        },
+        "long_funded": {
+          "mean": 0.2365,
+          "sd": 0.0083
+        },
+        "long_low_funded": {
+          "mean": 0.2324,
+          "sd": 0.0074
+        },
+        "long_share_of_money": {
+          "mean": 0.4685,
+          "sd": 0.0217
+        },
+        "fast_share_of_money": {
+          "mean": 0.0426,
+          "sd": 0.0053
+        },
+        "sparse_share_of_money": {
+          "mean": 0.664,
+          "sd": 0.0193
+        },
+        "pets_funded_any": {
+          "mean": 0.1219,
+          "sd": 0.0019
+        },
         "gini": {
-          "mean": 0.9017,
-          "sd": 0.0015
+          "mean": 0.9411,
+          "sd": 0.0032
         }
       },
       "appeal": {
         "raised": {
-          "mean": 161128.0088,
-          "sd": 1795.7617
+          "mean": 167441.1454,
+          "sd": 4261.8991
         },
         "matched_share": {
-          "mean": 0.0714,
-          "sd": 0.001
-        },
-        "surplus_share": {
-          "mean": 0.096,
+          "mean": 0.0448,
           "sd": 0.0011
         },
+        "surplus_share": {
+          "mean": 0.0755,
+          "sd": 0.0023
+        },
         "long_funded": {
-          "mean": 0.0688,
-          "sd": 0.0013
+          "mean": 0.0462,
+          "sd": 0.0026
         },
         "long_low_funded": {
           "mean": 0.0,
           "sd": 0.0
         },
         "long_share_of_money": {
-          "mean": 0.1887,
-          "sd": 0.0066
+          "mean": 0.2412,
+          "sd": 0.0069
         },
         "fast_share_of_money": {
-          "mean": 0.1899,
-          "sd": 0.0025
+          "mean": 0.2232,
+          "sd": 0.0011
         },
         "sparse_share_of_money": {
-          "mean": 0.4288,
-          "sd": 0.0018
+          "mean": 0.676,
+          "sd": 0.0084
         },
         "pets_funded_any": {
-          "mean": 0.0493,
-          "sd": 0.0003
+          "mean": 0.0589,
+          "sd": 0.0017
         },
         "gini": {
-          "mean": 0.9582,
-          "sd": 0.0021
+          "mean": 0.9685,
+          "sd": 0.0019
         }
       },
       "need (full model)": {
         "raised": {
-          "mean": 121505.5606,
-          "sd": 2223.1354
+          "mean": 122093.5652,
+          "sd": 870.8008
         },
         "matched_share": {
-          "mean": 0.0583,
-          "sd": 0.0008
+          "mean": 0.0348,
+          "sd": 0.0003
         },
         "surplus_share": {
-          "mean": 0.0204,
-          "sd": 0.0034
+          "mean": 0.0143,
+          "sd": 0.0011
         },
         "long_funded": {
-          "mean": 0.4925,
-          "sd": 0.0034
+          "mean": 0.3554,
+          "sd": 0.0068
         },
         "long_low_funded": {
-          "mean": 0.5041,
-          "sd": 0.0186
+          "mean": 0.3779,
+          "sd": 0.0121
         },
         "long_share_of_money": {
-          "mean": 0.7279,
-          "sd": 0.0061
+          "mean": 0.8238,
+          "sd": 0.0066
         },
         "fast_share_of_money": {
-          "mean": 0.012,
-          "sd": 0.0008
+          "mean": 0.0115,
+          "sd": 0.0025
         },
         "sparse_share_of_money": {
-          "mean": 0.5045,
-          "sd": 0.0117
+          "mean": 0.7419,
+          "sd": 0.0132
         },
         "pets_funded_any": {
-          "mean": 0.0838,
-          "sd": 0.0012
+          "mean": 0.1024,
+          "sd": 0.0008
         },
         "gini": {
-          "mean": 0.9325,
-          "sd": 0.0039
+          "mean": 0.945,
+          "sd": 0.0026
         }
       },
       "need": {
         "raised": {
-          "mean": 122612.7351,
-          "sd": 2591.5068
+          "mean": 125714.6795,
+          "sd": 1066.3066
         },
         "matched_share": {
-          "mean": 0.059,
-          "sd": 0.0015
+          "mean": 0.0358,
+          "sd": 0.0003
         },
         "surplus_share": {
-          "mean": 0.0185,
-          "sd": 0.0027
+          "mean": 0.0155,
+          "sd": 0.0023
         },
         "long_funded": {
-          "mean": 0.4642,
-          "sd": 0.0051
+          "mean": 0.3461,
+          "sd": 0.0084
         },
         "long_low_funded": {
-          "mean": 0.4641,
-          "sd": 0.0216
+          "mean": 0.345,
+          "sd": 0.0127
         },
         "long_share_of_money": {
-          "mean": 0.7014,
-          "sd": 0.0041
+          "mean": 0.7914,
+          "sd": 0.008
         },
         "fast_share_of_money": {
-          "mean": 0.0123,
-          "sd": 0.0027
+          "mean": 0.0145,
+          "sd": 0.0011
         },
         "sparse_share_of_money": {
-          "mean": 0.474,
-          "sd": 0.0159
+          "mean": 0.6989,
+          "sd": 0.0064
         },
         "pets_funded_any": {
-          "mean": 0.0827,
-          "sd": 0.001
+          "mean": 0.1024,
+          "sd": 0.0014
         },
         "gini": {
-          "mean": 0.927,
-          "sd": 0.0117
+          "mean": 0.9455,
+          "sd": 0.0004
         }
       },
       "need+appeal@0.25": {
         "raised": {
-          "mean": 128714.9384,
-          "sd": 2170.6164
+          "mean": 134364.4026,
+          "sd": 804.0007
         },
         "matched_share": {
-          "mean": 0.0618,
-          "sd": 0.0012
+          "mean": 0.0381,
+          "sd": 0.0003
         },
         "surplus_share": {
-          "mean": 0.0202,
-          "sd": 0.0018
+          "mean": 0.0204,
+          "sd": 0.0028
         },
         "long_funded": {
-          "mean": 0.4522,
-          "sd": 0.0055
+          "mean": 0.3278,
+          "sd": 0.0083
         },
         "long_low_funded": {
-          "mean": 0.407,
-          "sd": 0.0093
+          "mean": 0.2275,
+          "sd": 0.0151
         },
         "long_share_of_money": {
-          "mean": 0.6565,
-          "sd": 0.0041
+          "mean": 0.7343,
+          "sd": 0.0139
         },
         "fast_share_of_money": {
-          "mean": 0.0151,
-          "sd": 0.0021
+          "mean": 0.0226,
+          "sd": 0.0027
         },
         "sparse_share_of_money": {
-          "mean": 0.4625,
-          "sd": 0.0118
+          "mean": 0.7048,
+          "sd": 0.0039
         },
         "pets_funded_any": {
-          "mean": 0.0842,
-          "sd": 0.0006
+          "mean": 0.1031,
+          "sd": 0.0018
         },
         "gini": {
-          "mean": 0.9237,
-          "sd": 0.0061
+          "mean": 0.9501,
+          "sd": 0.0024
         }
       },
       "need+appeal@0.5": {
         "raised": {
-          "mean": 133480.6017,
-          "sd": 731.5007
+          "mean": 144770.8975,
+          "sd": 1305.8446
         },
         "matched_share": {
-          "mean": 0.0639,
-          "sd": 0.0002
+          "mean": 0.0409,
+          "sd": 0.0003
         },
         "surplus_share": {
-          "mean": 0.0228,
-          "sd": 0.0006
+          "mean": 0.0239,
+          "sd": 0.0003
         },
         "long_funded": {
-          "mean": 0.4379,
-          "sd": 0.0037
+          "mean": 0.2848,
+          "sd": 0.0082
         },
         "long_low_funded": {
-          "mean": 0.3503,
-          "sd": 0.0105
+          "mean": 0.1009,
+          "sd": 0.0055
         },
         "long_share_of_money": {
-          "mean": 0.6123,
-          "sd": 0.0076
+          "mean": 0.6549,
+          "sd": 0.0182
         },
         "fast_share_of_money": {
-          "mean": 0.0209,
-          "sd": 0.0022
+          "mean": 0.038,
+          "sd": 0.004
         },
         "sparse_share_of_money": {
-          "mean": 0.4609,
-          "sd": 0.0126
+          "mean": 0.7027,
+          "sd": 0.0117
         },
         "pets_funded_any": {
-          "mean": 0.0863,
-          "sd": 0.0005
+          "mean": 0.0998,
+          "sd": 0.0016
         },
         "gini": {
-          "mean": 0.9273,
-          "sd": 0.0016
+          "mean": 0.9557,
+          "sd": 0.0047
         }
       },
       "need, rotating": {
         "raised": {
-          "mean": 137360.5764,
-          "sd": 1165.3573
+          "mean": 139205.1728,
+          "sd": 1154.005
         },
         "matched_share": {
-          "mean": 0.0656,
-          "sd": 0.0006
+          "mean": 0.0392,
+          "sd": 0.0003
         },
         "surplus_share": {
-          "mean": 0.0258,
-          "sd": 0.0027
-        },
-        "long_funded": {
-          "mean": 0.5002,
-          "sd": 0.0021
-        },
-        "long_low_funded": {
-          "mean": 0.4789,
-          "sd": 0.0294
-        },
-        "long_share_of_money": {
-          "mean": 0.6403,
-          "sd": 0.0072
-        },
-        "fast_share_of_money": {
-          "mean": 0.0182,
-          "sd": 0.0018
-        },
-        "sparse_share_of_money": {
-          "mean": 0.479,
-          "sd": 0.0218
-        },
-        "pets_funded_any": {
-          "mean": 0.0986,
+          "mean": 0.0264,
           "sd": 0.0004
         },
+        "long_funded": {
+          "mean": 0.3596,
+          "sd": 0.006
+        },
+        "long_low_funded": {
+          "mean": 0.3387,
+          "sd": 0.0075
+        },
+        "long_share_of_money": {
+          "mean": 0.7309,
+          "sd": 0.007
+        },
+        "fast_share_of_money": {
+          "mean": 0.0235,
+          "sd": 0.0034
+        },
+        "sparse_share_of_money": {
+          "mean": 0.7055,
+          "sd": 0.0125
+        },
+        "pets_funded_any": {
+          "mean": 0.1165,
+          "sd": 0.0012
+        },
         "gini": {
-          "mean": 0.9224,
-          "sd": 0.0065
+          "mean": 0.9496,
+          "sd": 0.0025
         }
       }
     },
     "donors ignore photos": {
       "newest": {
         "raised": {
-          "mean": 130652.9169,
-          "sd": 1389.5598
+          "mean": 130588.5491,
+          "sd": 1404.5749
         },
         "matched_share": {
-          "mean": 0.0581,
+          "mean": 0.0342,
           "sd": 0.0003
         },
         "surplus_share": {
-          "mean": 0.0928,
-          "sd": 0.0045
+          "mean": 0.0933,
+          "sd": 0.0063
         },
         "long_funded": {
-          "mean": 0.2385,
-          "sd": 0.0156
+          "mean": 0.1376,
+          "sd": 0.0037
         },
         "long_low_funded": {
-          "mean": 0.2366,
-          "sd": 0.0229
+          "mean": 0.1416,
+          "sd": 0.0056
         },
         "long_share_of_money": {
-          "mean": 0.2868,
-          "sd": 0.0141
+          "mean": 0.3141,
+          "sd": 0.0103
         },
         "fast_share_of_money": {
-          "mean": 0.1821,
-          "sd": 0.0116
+          "mean": 0.1702,
+          "sd": 0.0101
         },
         "sparse_share_of_money": {
-          "mean": 0.4761,
-          "sd": 0.0257
+          "mean": 0.6771,
+          "sd": 0.0176
         },
         "pets_funded_any": {
-          "mean": 0.1131,
-          "sd": 0.0009
+          "mean": 0.114,
+          "sd": 0.001
         },
         "gini": {
-          "mean": 0.9424,
-          "sd": 0.0062
+          "mean": 0.9658,
+          "sd": 0.0058
         }
       },
       "random": {
         "raised": {
-          "mean": 131338.5431,
-          "sd": 703.1534
+          "mean": 131458.5547,
+          "sd": 2243.8774
         },
         "matched_share": {
-          "mean": 0.0624,
-          "sd": 0.0005
+          "mean": 0.037,
+          "sd": 0.0006
         },
         "surplus_share": {
-          "mean": 0.0298,
-          "sd": 0.0031
+          "mean": 0.0269,
+          "sd": 0.0021
         },
         "long_funded": {
-          "mean": 0.4059,
-          "sd": 0.0088
+          "mean": 0.2466,
+          "sd": 0.0049
         },
         "long_low_funded": {
-          "mean": 0.4031,
-          "sd": 0.0174
+          "mean": 0.2455,
+          "sd": 0.0168
         },
         "long_share_of_money": {
-          "mean": 0.4533,
-          "sd": 0.009
+          "mean": 0.482,
+          "sd": 0.0044
         },
         "fast_share_of_money": {
-          "mean": 0.0406,
-          "sd": 0.002
+          "mean": 0.0409,
+          "sd": 0.0068
         },
         "sparse_share_of_money": {
-          "mean": 0.4686,
-          "sd": 0.0217
+          "mean": 0.6738,
+          "sd": 0.0098
         },
         "pets_funded_any": {
-          "mean": 0.1152,
-          "sd": 0.0023
+          "mean": 0.1234,
+          "sd": 0.0012
         },
         "gini": {
-          "mean": 0.8996,
-          "sd": 0.006
+          "mean": 0.9423,
+          "sd": 0.0033
         }
       },
       "appeal": {
         "raised": {
-          "mean": 127068.9395,
-          "sd": 1818.2975
+          "mean": 125081.712,
+          "sd": 1761.7261
         },
         "matched_share": {
-          "mean": 0.0565,
-          "sd": 0.0009
+          "mean": 0.0338,
+          "sd": 0.0005
         },
         "surplus_share": {
-          "mean": 0.0931,
-          "sd": 0.0018
+          "mean": 0.0662,
+          "sd": 0.0045
         },
         "long_funded": {
-          "mean": 0.0572,
-          "sd": 0.005
+          "mean": 0.0393,
+          "sd": 0.0014
         },
         "long_low_funded": {
           "mean": 0.0,
           "sd": 0.0
         },
         "long_share_of_money": {
-          "mean": 0.191,
-          "sd": 0.0216
+          "mean": 0.2658,
+          "sd": 0.0095
         },
         "fast_share_of_money": {
-          "mean": 0.1724,
-          "sd": 0.0085
+          "mean": 0.2021,
+          "sd": 0.007
         },
         "sparse_share_of_money": {
-          "mean": 0.4471,
-          "sd": 0.0079
+          "mean": 0.6965,
+          "sd": 0.0126
         },
         "pets_funded_any": {
-          "mean": 0.0427,
-          "sd": 0.0002
+          "mean": 0.0489,
+          "sd": 0.001
         },
         "gini": {
-          "mean": 0.9624,
-          "sd": 0.0024
+          "mean": 0.9734,
+          "sd": 0.001
         }
       },
       "need (full model)": {
         "raised": {
-          "mean": 135229.0303,
-          "sd": 2009.7305
+          "mean": 134880.3128,
+          "sd": 2177.2565
         },
         "matched_share": {
-          "mean": 0.0647,
-          "sd": 0.0009
+          "mean": 0.0383,
+          "sd": 0.0006
         },
         "surplus_share": {
-          "mean": 0.0226,
-          "sd": 0.0031
+          "mean": 0.0172,
+          "sd": 0.0016
         },
         "long_funded": {
-          "mean": 0.5154,
-          "sd": 0.0036
+          "mean": 0.3773,
+          "sd": 0.0099
         },
         "long_low_funded": {
-          "mean": 0.5325,
-          "sd": 0.0157
+          "mean": 0.406,
+          "sd": 0.0161
         },
         "long_share_of_money": {
-          "mean": 0.7201,
-          "sd": 0.0098
+          "mean": 0.8137,
+          "sd": 0.0085
         },
         "fast_share_of_money": {
-          "mean": 0.0146,
-          "sd": 0.0028
+          "mean": 0.0111,
+          "sd": 0.002
         },
         "sparse_share_of_money": {
-          "mean": 0.5123,
-          "sd": 0.0132
+          "mean": 0.7421,
+          "sd": 0.004
         },
         "pets_funded_any": {
-          "mean": 0.089,
-          "sd": 0.0007
+          "mean": 0.1101,
+          "sd": 0.0018
         },
         "gini": {
-          "mean": 0.926,
-          "sd": 0.0031
+          "mean": 0.9428,
+          "sd": 0.0038
         }
       },
       "need": {
         "raised": {
-          "mean": 134965.2769,
-          "sd": 1677.1334
+          "mean": 134888.8145,
+          "sd": 1768.5137
         },
         "matched_share": {
-          "mean": 0.0649,
-          "sd": 0.0008
+          "mean": 0.0384,
+          "sd": 0.0005
         },
         "surplus_share": {
-          "mean": 0.0187,
-          "sd": 0.0007
+          "mean": 0.0158,
+          "sd": 0.0021
         },
         "long_funded": {
-          "mean": 0.4848,
-          "sd": 0.0065
+          "mean": 0.3609,
+          "sd": 0.0082
         },
         "long_low_funded": {
-          "mean": 0.4889,
-          "sd": 0.012
+          "mean": 0.3616,
+          "sd": 0.0148
         },
         "long_share_of_money": {
-          "mean": 0.6864,
-          "sd": 0.0062
+          "mean": 0.7912,
+          "sd": 0.0099
         },
         "fast_share_of_money": {
-          "mean": 0.0105,
-          "sd": 0.0036
+          "mean": 0.0127,
+          "sd": 0.0008
         },
         "sparse_share_of_money": {
-          "mean": 0.4696,
-          "sd": 0.0096
+          "mean": 0.6991,
+          "sd": 0.0117
         },
         "pets_funded_any": {
-          "mean": 0.0882,
-          "sd": 0.0011
+          "mean": 0.1079,
+          "sd": 0.0016
         },
         "gini": {
-          "mean": 0.9195,
-          "sd": 0.0051
+          "mean": 0.9424,
+          "sd": 0.0025
         }
       },
       "need+appeal@0.25": {
         "raised": {
-          "mean": 135105.721,
-          "sd": 2115.5537
+          "mean": 135039.8897,
+          "sd": 2053.3716
         },
         "matched_share": {
-          "mean": 0.0649,
-          "sd": 0.0012
+          "mean": 0.0384,
+          "sd": 0.0005
         },
         "surplus_share": {
-          "mean": 0.0188,
-          "sd": 0.0025
+          "mean": 0.0171,
+          "sd": 0.0008
         },
         "long_funded": {
-          "mean": 0.4711,
-          "sd": 0.0096
+          "mean": 0.3399,
+          "sd": 0.0103
         },
         "long_low_funded": {
-          "mean": 0.4261,
-          "sd": 0.0125
+          "mean": 0.2495,
+          "sd": 0.0166
         },
         "long_share_of_money": {
-          "mean": 0.6563,
-          "sd": 0.0051
+          "mean": 0.738,
+          "sd": 0.0046
         },
         "fast_share_of_money": {
-          "mean": 0.0141,
-          "sd": 0.0011
+          "mean": 0.0204,
+          "sd": 0.0029
         },
         "sparse_share_of_money": {
-          "mean": 0.4575,
-          "sd": 0.0113
+          "mean": 0.7016,
+          "sd": 0.0125
         },
         "pets_funded_any": {
-          "mean": 0.0885,
-          "sd": 0.0012
+          "mean": 0.1071,
+          "sd": 0.0021
         },
         "gini": {
-          "mean": 0.9158,
-          "sd": 0.0061
+          "mean": 0.9454,
+          "sd": 0.002
         }
       },
       "need+appeal@0.5": {
         "raised": {
-          "mean": 135037.3604,
-          "sd": 1989.4904
+          "mean": 134637.7105,
+          "sd": 1589.8358
         },
         "matched_share": {
-          "mean": 0.0647,
-          "sd": 0.001
+          "mean": 0.0381,
+          "sd": 0.0005
         },
         "surplus_share": {
-          "mean": 0.022,
-          "sd": 0.0006
+          "mean": 0.0203,
+          "sd": 0.0034
         },
         "long_funded": {
-          "mean": 0.4503,
-          "sd": 0.0041
+          "mean": 0.288,
+          "sd": 0.0136
         },
         "long_low_funded": {
-          "mean": 0.363,
-          "sd": 0.0087
+          "mean": 0.1105,
+          "sd": 0.0095
         },
         "long_share_of_money": {
-          "mean": 0.6231,
-          "sd": 0.0048
+          "mean": 0.666,
+          "sd": 0.0107
         },
         "fast_share_of_money": {
-          "mean": 0.018,
-          "sd": 0.003
+          "mean": 0.0314,
+          "sd": 0.0032
         },
         "sparse_share_of_money": {
-          "mean": 0.4592,
-          "sd": 0.0157
+          "mean": 0.7023,
+          "sd": 0.0094
         },
         "pets_funded_any": {
-          "mean": 0.0886,
-          "sd": 0.0003
+          "mean": 0.1,
+          "sd": 0.0027
         },
         "gini": {
-          "mean": 0.9261,
-          "sd": 0.0084
+          "mean": 0.9538,
+          "sd": 0.0041
         }
       },
       "need, rotating": {
         "raised": {
-          "mean": 134977.1174,
-          "sd": 2235.397
+          "mean": 134644.7719,
+          "sd": 1732.231
         },
         "matched_share": {
-          "mean": 0.0644,
-          "sd": 0.001
+          "mean": 0.038,
+          "sd": 0.0005
         },
         "surplus_share": {
-          "mean": 0.0256,
-          "sd": 0.0013
+          "mean": 0.0237,
+          "sd": 0.0024
         },
         "long_funded": {
-          "mean": 0.5238,
-          "sd": 0.0073
+          "mean": 0.371,
+          "sd": 0.0087
         },
         "long_low_funded": {
-          "mean": 0.5281,
-          "sd": 0.0216
+          "mean": 0.3723,
+          "sd": 0.0104
         },
         "long_share_of_money": {
-          "mean": 0.6528,
-          "sd": 0.0046
+          "mean": 0.7387,
+          "sd": 0.007
         },
         "fast_share_of_money": {
-          "mean": 0.0159,
-          "sd": 0.0027
+          "mean": 0.0219,
+          "sd": 0.0014
         },
         "sparse_share_of_money": {
-          "mean": 0.4766,
-          "sd": 0.0235
+          "mean": 0.7101,
+          "sd": 0.0167
         },
         "pets_funded_any": {
-          "mean": 0.1032,
-          "sd": 0.0013
+          "mean": 0.12,
+          "sd": 0.0015
         },
         "gini": {
-          "mean": 0.9201,
-          "sd": 0.002
+          "mean": 0.9457,
+          "sd": 0.0044
         }
       }
     },
     "donors care a lot about photos": {
       "newest": {
         "raised": {
-          "mean": 147978.5594,
-          "sd": 4259.808
+          "mean": 145496.716,
+          "sd": 3445.1652
         },
         "matched_share": {
-          "mean": 0.0651,
-          "sd": 0.0017
+          "mean": 0.038,
+          "sd": 0.0009
         },
         "surplus_share": {
-          "mean": 0.1016,
-          "sd": 0.0034
+          "mean": 0.0969,
+          "sd": 0.0014
         },
         "long_funded": {
-          "mean": 0.2141,
-          "sd": 0.0014
+          "mean": 0.1238,
+          "sd": 0.0013
         },
         "long_low_funded": {
-          "mean": 0.1804,
-          "sd": 0.0035
+          "mean": 0.1145,
+          "sd": 0.0036
         },
         "long_share_of_money": {
-          "mean": 0.2553,
-          "sd": 0.0066
+          "mean": 0.2751,
+          "sd": 0.0068
         },
         "fast_share_of_money": {
-          "mean": 0.2032,
-          "sd": 0.0024
+          "mean": 0.2072,
+          "sd": 0.0053
         },
         "sparse_share_of_money": {
-          "mean": 0.4633,
-          "sd": 0.0143
+          "mean": 0.671,
+          "sd": 0.0194
         },
         "pets_funded_any": {
-          "mean": 0.1096,
-          "sd": 0.0014
+          "mean": 0.1103,
+          "sd": 0.0005
         },
         "gini": {
-          "mean": 0.9433,
-          "sd": 0.0077
+          "mean": 0.9686,
+          "sd": 0.0029
         }
       },
       "random": {
         "raised": {
-          "mean": 155177.0462,
-          "sd": 3586.9826
+          "mean": 157320.4271,
+          "sd": 3158.0108
         },
         "matched_share": {
-          "mean": 0.0732,
-          "sd": 0.0021
+          "mean": 0.0439,
+          "sd": 0.0009
         },
         "surplus_share": {
-          "mean": 0.0366,
-          "sd": 0.003
+          "mean": 0.035,
+          "sd": 0.0023
         },
         "long_funded": {
-          "mean": 0.3667,
-          "sd": 0.0223
+          "mean": 0.2225,
+          "sd": 0.0039
         },
         "long_low_funded": {
-          "mean": 0.3285,
-          "sd": 0.0243
+          "mean": 0.1988,
+          "sd": 0.0077
         },
         "long_share_of_money": {
-          "mean": 0.4247,
-          "sd": 0.0187
+          "mean": 0.4594,
+          "sd": 0.0071
         },
         "fast_share_of_money": {
-          "mean": 0.0405,
-          "sd": 0.0097
+          "mean": 0.043,
+          "sd": 0.0095
         },
         "sparse_share_of_money": {
-          "mean": 0.4676,
-          "sd": 0.0196
+          "mean": 0.6611,
+          "sd": 0.0108
         },
         "pets_funded_any": {
-          "mean": 0.1095,
-          "sd": 0.0015
+          "mean": 0.1178,
+          "sd": 0.0017
         },
         "gini": {
-          "mean": 0.8986,
-          "sd": 0.0027
+          "mean": 0.9387,
+          "sd": 0.0018
         }
       },
       "appeal": {
         "raised": {
-          "mean": 178846.7043,
-          "sd": 5528.9653
+          "mean": 194088.4273,
+          "sd": 8165.2293
         },
         "matched_share": {
-          "mean": 0.078,
-          "sd": 0.0031
+          "mean": 0.0514,
+          "sd": 0.0022
         },
         "surplus_share": {
-          "mean": 0.1098,
-          "sd": 0.0068
+          "mean": 0.0848,
+          "sd": 0.0024
         },
         "long_funded": {
-          "mean": 0.0711,
-          "sd": 0.0047
+          "mean": 0.0482,
+          "sd": 0.0031
         },
         "long_low_funded": {
           "mean": 0.0,
           "sd": 0.0
         },
         "long_share_of_money": {
-          "mean": 0.1786,
-          "sd": 0.0111
+          "mean": 0.2229,
+          "sd": 0.0029
         },
         "fast_share_of_money": {
-          "mean": 0.211,
-          "sd": 0.0092
+          "mean": 0.2439,
+          "sd": 0.0065
         },
         "sparse_share_of_money": {
-          "mean": 0.4196,
-          "sd": 0.003
+          "mean": 0.6563,
+          "sd": 0.0092
         },
         "pets_funded_any": {
-          "mean": 0.0526,
-          "sd": 0.0014
+          "mean": 0.0641,
+          "sd": 0.0023
         },
         "gini": {
-          "mean": 0.9552,
-          "sd": 0.0047
+          "mean": 0.9657,
+          "sd": 0.0034
         }
       },
       "need (full model)": {
         "raised": {
-          "mean": 95996.9765,
-          "sd": 1458.7536
+          "mean": 100272.4502,
+          "sd": 4160.5803
         },
         "matched_share": {
-          "mean": 0.046,
-          "sd": 0.001
+          "mean": 0.0285,
+          "sd": 0.0012
         },
         "surplus_share": {
-          "mean": 0.0228,
-          "sd": 0.0035
-        },
-        "long_funded": {
-          "mean": 0.4289,
+          "mean": 0.0173,
           "sd": 0.0023
         },
+        "long_funded": {
+          "mean": 0.3108,
+          "sd": 0.0113
+        },
         "long_low_funded": {
-          "mean": 0.4366,
-          "sd": 0.0176
+          "mean": 0.3277,
+          "sd": 0.0065
         },
         "long_share_of_money": {
-          "mean": 0.7444,
-          "sd": 0.0185
+          "mean": 0.84,
+          "sd": 0.0093
         },
         "fast_share_of_money": {
-          "mean": 0.0146,
-          "sd": 0.0042
+          "mean": 0.0141,
+          "sd": 0.003
         },
         "sparse_share_of_money": {
-          "mean": 0.5198,
-          "sd": 0.005
+          "mean": 0.7449,
+          "sd": 0.0099
         },
         "pets_funded_any": {
-          "mean": 0.0698,
-          "sd": 0.0002
+          "mean": 0.0873,
+          "sd": 0.0028
         },
         "gini": {
-          "mean": 0.947,
-          "sd": 0.0031
+          "mean": 0.9553,
+          "sd": 0.0011
         }
       },
       "need": {
         "raised": {
-          "mean": 100443.2302,
-          "sd": 731.7411
+          "mean": 102601.7549,
+          "sd": 1601.156
         },
         "matched_share": {
-          "mean": 0.0482,
-          "sd": 0.0002
+          "mean": 0.0292,
+          "sd": 0.0004
         },
         "surplus_share": {
-          "mean": 0.0206,
-          "sd": 0.0046
+          "mean": 0.0168,
+          "sd": 0.003
         },
         "long_funded": {
-          "mean": 0.4154,
-          "sd": 0.0029
+          "mean": 0.3035,
+          "sd": 0.007
         },
         "long_low_funded": {
-          "mean": 0.4096,
-          "sd": 0.0139
+          "mean": 0.2981,
+          "sd": 0.0065
         },
         "long_share_of_money": {
-          "mean": 0.6992,
-          "sd": 0.0038
+          "mean": 0.8058,
+          "sd": 0.0154
         },
         "fast_share_of_money": {
-          "mean": 0.013,
-          "sd": 0.0057
+          "mean": 0.018,
+          "sd": 0.0044
         },
         "sparse_share_of_money": {
-          "mean": 0.4693,
-          "sd": 0.0147
+          "mean": 0.6981,
+          "sd": 0.0129
         },
         "pets_funded_any": {
-          "mean": 0.0719,
-          "sd": 0.0003
+          "mean": 0.088,
+          "sd": 0.0012
         },
         "gini": {
-          "mean": 0.9397,
-          "sd": 0.009
+          "mean": 0.9554,
+          "sd": 0.003
         }
       },
       "need+appeal@0.25": {
         "raised": {
-          "mean": 110519.6607,
-          "sd": 2594.8766
+          "mean": 124371.2716,
+          "sd": 1348.2296
         },
         "matched_share": {
-          "mean": 0.0528,
-          "sd": 0.0015
+          "mean": 0.0351,
+          "sd": 0.0004
         },
         "surplus_share": {
-          "mean": 0.0244,
-          "sd": 0.0036
+          "mean": 0.0253,
+          "sd": 0.0016
         },
         "long_funded": {
-          "mean": 0.4102,
-          "sd": 0.0017
+          "mean": 0.2974,
+          "sd": 0.0082
         },
         "long_low_funded": {
-          "mean": 0.3669,
-          "sd": 0.002
+          "mean": 0.1775,
+          "sd": 0.0093
         },
         "long_share_of_money": {
-          "mean": 0.6577,
-          "sd": 0.0012
+          "mean": 0.7235,
+          "sd": 0.0146
         },
         "fast_share_of_money": {
-          "mean": 0.0174,
-          "sd": 0.0041
+          "mean": 0.0238,
+          "sd": 0.0027
         },
         "sparse_share_of_money": {
-          "mean": 0.4684,
-          "sd": 0.0017
+          "mean": 0.7156,
+          "sd": 0.0033
         },
         "pets_funded_any": {
-          "mean": 0.0743,
-          "sd": 0.0006
+          "mean": 0.0928,
+          "sd": 0.0021
         },
         "gini": {
-          "mean": 0.9374,
-          "sd": 0.006
+          "mean": 0.9584,
+          "sd": 0.0035
         }
       },
       "need+appeal@0.5": {
         "raised": {
-          "mean": 119900.0252,
-          "sd": 1712.598
+          "mean": 142020.7055,
+          "sd": 1084.3217
         },
         "matched_share": {
-          "mean": 0.057,
-          "sd": 0.0007
+          "mean": 0.0399,
+          "sd": 0.0003
         },
         "surplus_share": {
-          "mean": 0.0287,
-          "sd": 0.0024
+          "mean": 0.0289,
+          "sd": 0.0011
         },
         "long_funded": {
-          "mean": 0.4001,
-          "sd": 0.0037
+          "mean": 0.267,
+          "sd": 0.0097
         },
         "long_low_funded": {
-          "mean": 0.3059,
-          "sd": 0.006
+          "mean": 0.0785,
+          "sd": 0.0076
         },
         "long_share_of_money": {
-          "mean": 0.6022,
-          "sd": 0.0064
+          "mean": 0.64,
+          "sd": 0.0123
         },
         "fast_share_of_money": {
-          "mean": 0.0257,
-          "sd": 0.0015
+          "mean": 0.0433,
+          "sd": 0.0098
         },
         "sparse_share_of_money": {
-          "mean": 0.4672,
-          "sd": 0.0089
+          "mean": 0.7015,
+          "sd": 0.0073
         },
         "pets_funded_any": {
-          "mean": 0.0778,
-          "sd": 0.0009
+          "mean": 0.0937,
+          "sd": 0.0019
         },
         "gini": {
-          "mean": 0.9377,
-          "sd": 0.0024
+          "mean": 0.9607,
+          "sd": 0.005
         }
       },
       "need, rotating": {
         "raised": {
-          "mean": 148988.4893,
-          "sd": 1517.1198
+          "mean": 156881.1329,
+          "sd": 1107.819
         },
         "matched_share": {
-          "mean": 0.0708,
-          "sd": 0.0007
+          "mean": 0.0441,
+          "sd": 0.0003
         },
         "surplus_share": {
-          "mean": 0.0294,
-          "sd": 0.0019
+          "mean": 0.0287,
+          "sd": 0.002
         },
         "long_funded": {
-          "mean": 0.4803,
-          "sd": 0.0074
+          "mean": 0.3432,
+          "sd": 0.0027
         },
         "long_low_funded": {
-          "mean": 0.4444,
-          "sd": 0.0249
+          "mean": 0.3109,
+          "sd": 0.0172
         },
         "long_share_of_money": {
-          "mean": 0.6235,
-          "sd": 0.0083
+          "mean": 0.7197,
+          "sd": 0.0153
         },
         "fast_share_of_money": {
-          "mean": 0.0192,
-          "sd": 0.0021
+          "mean": 0.025,
+          "sd": 0.0046
         },
         "sparse_share_of_money": {
-          "mean": 0.4685,
-          "sd": 0.0193
+          "mean": 0.7002,
+          "sd": 0.0096
         },
         "pets_funded_any": {
-          "mean": 0.0956,
-          "sd": 0.0002
+          "mean": 0.1128,
+          "sd": 0.0006
         },
         "gini": {
-          "mean": 0.9246,
-          "sd": 0.0017
+          "mean": 0.9513,
+          "sd": 0.0024
         }
       }
     },
     "better appeal model (r=0.6)": {
       "newest": {
         "raised": {
-          "mean": 135568.4131,
-          "sd": 3997.8506
+          "mean": 134012.7365,
+          "sd": 2679.3572
         },
         "matched_share": {
-          "mean": 0.06,
-          "sd": 0.0016
+          "mean": 0.035,
+          "sd": 0.0006
         },
         "surplus_share": {
-          "mean": 0.0972,
-          "sd": 0.0028
+          "mean": 0.0961,
+          "sd": 0.0013
         },
         "long_funded": {
-          "mean": 0.2233,
-          "sd": 0.0073
+          "mean": 0.1285,
+          "sd": 0.003
         },
         "long_low_funded": {
-          "mean": 0.1956,
-          "sd": 0.0171
+          "mean": 0.1201,
+          "sd": 0.0039
         },
         "long_share_of_money": {
-          "mean": 0.2659,
-          "sd": 0.0104
+          "mean": 0.2902,
+          "sd": 0.0139
         },
         "fast_share_of_money": {
-          "mean": 0.1927,
-          "sd": 0.0124
+          "mean": 0.1901,
+          "sd": 0.0108
         },
         "sparse_share_of_money": {
-          "mean": 0.4757,
-          "sd": 0.0176
+          "mean": 0.6796,
+          "sd": 0.0239
         },
         "pets_funded_any": {
-          "mean": 0.1118,
-          "sd": 0.0016
+          "mean": 0.1126,
+          "sd": 0.0017
         },
         "gini": {
-          "mean": 0.9448,
-          "sd": 0.0056
+          "mean": 0.9687,
+          "sd": 0.0033
         }
       },
       "random": {
         "raised": {
-          "mean": 136075.0483,
-          "sd": 312.9288
+          "mean": 136772.1746,
+          "sd": 1961.6013
         },
         "matched_share": {
-          "mean": 0.0643,
-          "sd": 0.0002
+          "mean": 0.0383,
+          "sd": 0.0007
         },
         "surplus_share": {
-          "mean": 0.0358,
-          "sd": 0.0034
+          "mean": 0.0304,
+          "sd": 0.0038
         },
         "long_funded": {
-          "mean": 0.3864,
-          "sd": 0.0064
+          "mean": 0.2391,
+          "sd": 0.0052
         },
         "long_low_funded": {
-          "mean": 0.3556,
-          "sd": 0.0125
+          "mean": 0.2177,
+          "sd": 0.0063
         },
         "long_share_of_money": {
-          "mean": 0.4281,
-          "sd": 0.0125
+          "mean": 0.4777,
+          "sd": 0.0091
         },
         "fast_share_of_money": {
-          "mean": 0.045,
-          "sd": 0.0066
+          "mean": 0.0412,
+          "sd": 0.0081
         },
         "sparse_share_of_money": {
-          "mean": 0.4583,
-          "sd": 0.0163
+          "mean": 0.6803,
+          "sd": 0.006
         },
         "pets_funded_any": {
-          "mean": 0.1133,
-          "sd": 0.0015
+          "mean": 0.1216,
+          "sd": 0.0005
         },
         "gini": {
-          "mean": 0.8998,
-          "sd": 0.0067
+          "mean": 0.9378,
+          "sd": 0.0055
         }
       },
       "appeal": {
         "raised": {
-          "mean": 182447.2199,
-          "sd": 2238.6211
+          "mean": 196075.3331,
+          "sd": 3936.8567
         },
         "matched_share": {
-          "mean": 0.0801,
-          "sd": 0.0017
+          "mean": 0.0521,
+          "sd": 0.001
         },
         "surplus_share": {
-          "mean": 0.104,
-          "sd": 0.0067
+          "mean": 0.0803,
+          "sd": 0.0004
         },
         "long_funded": {
-          "mean": 0.0757,
-          "sd": 0.0028
+          "mean": 0.052,
+          "sd": 0.0009
         },
         "long_low_funded": {
           "mean": 0.0,
           "sd": 0.0
         },
         "long_share_of_money": {
-          "mean": 0.1872,
-          "sd": 0.005
+          "mean": 0.2347,
+          "sd": 0.0066
         },
         "fast_share_of_money": {
-          "mean": 0.1904,
-          "sd": 0.0046
+          "mean": 0.2331,
+          "sd": 0.009
         },
         "sparse_share_of_money": {
-          "mean": 0.4169,
-          "sd": 0.001
+          "mean": 0.6631,
+          "sd": 0.0061
         },
         "pets_funded_any": {
-          "mean": 0.0531,
-          "sd": 0.0005
+          "mean": 0.0654,
+          "sd": 0.0018
         },
         "gini": {
-          "mean": 0.9557,
-          "sd": 0.004
+          "mean": 0.9662,
+          "sd": 0.0053
         }
       },
       "need (full model)": {
         "raised": {
-          "mean": 119924.3094,
-          "sd": 2167.7274
+          "mean": 118171.5145,
+          "sd": 1055.5086
         },
         "matched_share": {
-          "mean": 0.0575,
-          "sd": 0.0009
+          "mean": 0.0337,
+          "sd": 0.0003
         },
         "surplus_share": {
-          "mean": 0.0207,
-          "sd": 0.0015
+          "mean": 0.0137,
+          "sd": 0.0014
         },
         "long_funded": {
-          "mean": 0.4878,
-          "sd": 0.0033
+          "mean": 0.3514,
+          "sd": 0.008
         },
         "long_low_funded": {
-          "mean": 0.5007,
-          "sd": 0.0183
+          "mean": 0.3737,
+          "sd": 0.0112
         },
         "long_share_of_money": {
-          "mean": 0.735,
-          "sd": 0.0081
+          "mean": 0.8278,
+          "sd": 0.0033
         },
         "fast_share_of_money": {
-          "mean": 0.0112,
-          "sd": 0.0016
+          "mean": 0.0114,
+          "sd": 0.0043
         },
         "sparse_share_of_money": {
-          "mean": 0.5111,
-          "sd": 0.0188
+          "mean": 0.7421,
+          "sd": 0.0053
         },
         "pets_funded_any": {
-          "mean": 0.0828,
-          "sd": 0.0011
+          "mean": 0.1007,
+          "sd": 0.0013
         },
         "gini": {
-          "mean": 0.9346,
-          "sd": 0.0036
+          "mean": 0.9456,
+          "sd": 0.0027
         }
       },
       "need": {
         "raised": {
-          "mean": 123948.4637,
-          "sd": 1410.1039
+          "mean": 123613.5254,
+          "sd": 931.4477
         },
         "matched_share": {
-          "mean": 0.0596,
-          "sd": 0.0007
+          "mean": 0.0352,
+          "sd": 0.0002
         },
         "surplus_share": {
-          "mean": 0.0187,
-          "sd": 0.001
+          "mean": 0.0163,
+          "sd": 0.0026
         },
         "long_funded": {
-          "mean": 0.4638,
-          "sd": 0.007
+          "mean": 0.3406,
+          "sd": 0.0082
         },
         "long_low_funded": {
-          "mean": 0.4632,
-          "sd": 0.0146
+          "mean": 0.3371,
+          "sd": 0.0101
         },
         "long_share_of_money": {
-          "mean": 0.6937,
-          "sd": 0.0037
+          "mean": 0.792,
+          "sd": 0.0008
         },
         "fast_share_of_money": {
-          "mean": 0.0115,
-          "sd": 0.0047
+          "mean": 0.016,
+          "sd": 0.0017
         },
         "sparse_share_of_money": {
-          "mean": 0.4671,
-          "sd": 0.011
+          "mean": 0.7031,
+          "sd": 0.0071
         },
         "pets_funded_any": {
-          "mean": 0.083,
-          "sd": 0.0006
+          "mean": 0.1005,
+          "sd": 0.0019
         },
         "gini": {
-          "mean": 0.9271,
-          "sd": 0.0103
+          "mean": 0.947,
+          "sd": 0.0011
         }
       },
       "need+appeal@0.25": {
         "raised": {
-          "mean": 130563.2035,
-          "sd": 924.4856
+          "mean": 140032.9589,
+          "sd": 118.9975
         },
         "matched_share": {
-          "mean": 0.0627,
-          "sd": 0.0003
+          "mean": 0.0396,
+          "sd": 0.0001
         },
         "surplus_share": {
-          "mean": 0.0204,
-          "sd": 0.002
+          "mean": 0.0222,
+          "sd": 0.0021
         },
         "long_funded": {
-          "mean": 0.4563,
-          "sd": 0.0037
+          "mean": 0.3306,
+          "sd": 0.0079
         },
         "long_low_funded": {
-          "mean": 0.4109,
-          "sd": 0.0124
+          "mean": 0.232,
+          "sd": 0.0126
         },
         "long_share_of_money": {
-          "mean": 0.6526,
-          "sd": 0.0084
+          "mean": 0.7223,
+          "sd": 0.0151
         },
         "fast_share_of_money": {
-          "mean": 0.016,
-          "sd": 0.0006
+          "mean": 0.0219,
+          "sd": 0.0008
         },
         "sparse_share_of_money": {
-          "mean": 0.4597,
-          "sd": 0.0052
+          "mean": 0.706,
+          "sd": 0.0097
         },
         "pets_funded_any": {
-          "mean": 0.0856,
-          "sd": 0.0007
+          "mean": 0.1041,
+          "sd": 0.0015
         },
         "gini": {
-          "mean": 0.9202,
-          "sd": 0.0065
+          "mean": 0.9527,
+          "sd": 0.0079
         }
       },
       "need+appeal@0.5": {
         "raised": {
-          "mean": 138096.2729,
-          "sd": 1522.2567
+          "mean": 154782.2287,
+          "sd": 1785.1918
         },
         "matched_share": {
-          "mean": 0.0659,
-          "sd": 0.0007
-        },
-        "surplus_share": {
-          "mean": 0.0253,
-          "sd": 0.0025
-        },
-        "long_funded": {
-          "mean": 0.4411,
-          "sd": 0.0034
-        },
-        "long_low_funded": {
-          "mean": 0.3512,
-          "sd": 0.01
-        },
-        "long_share_of_money": {
-          "mean": 0.6013,
-          "sd": 0.0061
-        },
-        "fast_share_of_money": {
-          "mean": 0.0208,
-          "sd": 0.0024
-        },
-        "sparse_share_of_money": {
-          "mean": 0.4619,
-          "sd": 0.0185
-        },
-        "pets_funded_any": {
-          "mean": 0.0872,
+          "mean": 0.0436,
           "sd": 0.0004
         },
+        "surplus_share": {
+          "mean": 0.026,
+          "sd": 0.0013
+        },
+        "long_funded": {
+          "mean": 0.2965,
+          "sd": 0.0108
+        },
+        "long_low_funded": {
+          "mean": 0.1105,
+          "sd": 0.0091
+        },
+        "long_share_of_money": {
+          "mean": 0.6362,
+          "sd": 0.0182
+        },
+        "fast_share_of_money": {
+          "mean": 0.0423,
+          "sd": 0.0078
+        },
+        "sparse_share_of_money": {
+          "mean": 0.6999,
+          "sd": 0.0094
+        },
+        "pets_funded_any": {
+          "mean": 0.1041,
+          "sd": 0.0018
+        },
         "gini": {
-          "mean": 0.9254,
-          "sd": 0.0058
+          "mean": 0.9554,
+          "sd": 0.0065
         }
       },
       "need, rotating": {
         "raised": {
-          "mean": 135483.1059,
-          "sd": 1093.1313
+          "mean": 136190.4221,
+          "sd": 459.5061
         },
         "matched_share": {
-          "mean": 0.0646,
-          "sd": 0.0007
+          "mean": 0.0383,
+          "sd": 0.0001
         },
         "surplus_share": {
-          "mean": 0.0262,
-          "sd": 0.0022
+          "mean": 0.0263,
+          "sd": 0.0011
         },
         "long_funded": {
-          "mean": 0.4981,
-          "sd": 0.0055
+          "mean": 0.3584,
+          "sd": 0.0057
         },
         "long_low_funded": {
-          "mean": 0.4693,
-          "sd": 0.0324
+          "mean": 0.3266,
+          "sd": 0.0076
         },
         "long_share_of_money": {
-          "mean": 0.6321,
-          "sd": 0.0044
+          "mean": 0.7262,
+          "sd": 0.0147
         },
         "fast_share_of_money": {
-          "mean": 0.0173,
-          "sd": 0.0026
+          "mean": 0.0247,
+          "sd": 0.0024
         },
         "sparse_share_of_money": {
-          "mean": 0.4613,
-          "sd": 0.0241
+          "mean": 0.707,
+          "sd": 0.0058
         },
         "pets_funded_any": {
-          "mean": 0.0993,
-          "sd": 0.001
+          "mean": 0.1165,
+          "sd": 0.0021
         },
         "gini": {
-          "mean": 0.9224,
-          "sd": 0.0039
+          "mean": 0.9501,
+          "sd": 0.0014
         }
       }
     },
     "4x more donors": {
       "newest": {
         "raised": {
-          "mean": 505425.9059,
-          "sd": 11577.0359
+          "mean": 502104.6907,
+          "sd": 7905.2657
         },
         "matched_share": {
-          "mean": 0.2202,
-          "sd": 0.0042
+          "mean": 0.1291,
+          "sd": 0.0017
         },
         "surplus_share": {
-          "mean": 0.1106,
-          "sd": 0.0043
+          "mean": 0.111,
+          "sd": 0.0018
         },
         "long_funded": {
-          "mean": 0.4914,
-          "sd": 0.0028
+          "mean": 0.2899,
+          "sd": 0.0043
         },
         "long_low_funded": {
-          "mean": 0.4789,
-          "sd": 0.011
+          "mean": 0.2906,
+          "sd": 0.0058
         },
         "long_share_of_money": {
-          "mean": 0.2848,
-          "sd": 0.0023
+          "mean": 0.3185,
+          "sd": 0.0094
         },
         "fast_share_of_money": {
-          "mean": 0.1805,
-          "sd": 0.0045
+          "mean": 0.1804,
+          "sd": 0.0022
         },
         "sparse_share_of_money": {
-          "mean": 0.4515,
-          "sd": 0.0051
+          "mean": 0.6575,
+          "sd": 0.017
         },
         "pets_funded_any": {
-          "mean": 0.2372,
-          "sd": 0.0028
+          "mean": 0.2433,
+          "sd": 0.0047
         },
         "gini": {
-          "mean": 0.8409,
-          "sd": 0.0032
+          "mean": 0.9056,
+          "sd": 0.0034
         }
       },
       "random": {
         "raised": {
-          "mean": 505028.6052,
-          "sd": 1590.6619
+          "mean": 502832.3473,
+          "sd": 6566.1466
         },
         "matched_share": {
-          "mean": 0.2353,
-          "sd": 0.0013
+          "mean": 0.139,
+          "sd": 0.0015
         },
         "surplus_share": {
-          "mean": 0.0491,
-          "sd": 0.0013
+          "mean": 0.0439,
+          "sd": 0.0006
         },
         "long_funded": {
-          "mean": 0.6897,
-          "sd": 0.0121
+          "mean": 0.4528,
+          "sd": 0.0097
         },
         "long_low_funded": {
-          "mean": 0.6763,
-          "sd": 0.0105
+          "mean": 0.4415,
+          "sd": 0.0061
         },
         "long_share_of_money": {
-          "mean": 0.4301,
-          "sd": 0.001
+          "mean": 0.4833,
+          "sd": 0.0122
         },
         "fast_share_of_money": {
-          "mean": 0.0459,
-          "sd": 0.0057
+          "mean": 0.0404,
+          "sd": 0.0027
         },
         "sparse_share_of_money": {
-          "mean": 0.4438,
-          "sd": 0.017
+          "mean": 0.6606,
+          "sd": 0.0035
         },
         "pets_funded_any": {
-          "mean": 0.2151,
-          "sd": 0.0026
+          "mean": 0.2407,
+          "sd": 0.0006
         },
         "gini": {
-          "mean": 0.7618,
-          "sd": 0.01
+          "mean": 0.8539,
+          "sd": 0.0027
         }
       },
       "appeal": {
         "raised": {
-          "mean": 572503.7116,
-          "sd": 17839.545
+          "mean": 594885.0878,
+          "sd": 14333.9203
         },
         "matched_share": {
-          "mean": 0.2485,
-          "sd": 0.0074
+          "mean": 0.1561,
+          "sd": 0.0036
         },
         "surplus_share": {
-          "mean": 0.1139,
-          "sd": 0.0018
+          "mean": 0.0924,
+          "sd": 0.0007
         },
         "long_funded": {
-          "mean": 0.231,
-          "sd": 0.011
+          "mean": 0.1428,
+          "sd": 0.004
         },
         "long_low_funded": {
-          "mean": 0.0013,
-          "sd": 0.0013
+          "mean": 0.0002,
+          "sd": 0.0004
         },
         "long_share_of_money": {
-          "mean": 0.2599,
-          "sd": 0.0053
+          "mean": 0.2706,
+          "sd": 0.0055
         },
         "fast_share_of_money": {
-          "mean": 0.181,
-          "sd": 0.0031
+          "mean": 0.208,
+          "sd": 0.0038
         },
         "sparse_share_of_money": {
-          "mean": 0.3803,
-          "sd": 0.0011
+          "mean": 0.5948,
+          "sd": 0.0042
         },
         "pets_funded_any": {
-          "mean": 0.1338,
-          "sd": 0.0041
+          "mean": 0.1557,
+          "sd": 0.0033
         },
         "gini": {
-          "mean": 0.8646,
-          "sd": 0.0034
+          "mean": 0.9065,
+          "sd": 0.0061
         }
       },
       "need (full model)": {
         "raised": {
-          "mean": 484324.7421,
-          "sd": 6968.8651
+          "mean": 483086.7962,
+          "sd": 3101.1761
         },
         "matched_share": {
-          "mean": 0.2245,
-          "sd": 0.003
+          "mean": 0.1338,
+          "sd": 0.0008
         },
         "surplus_share": {
-          "mean": 0.0539,
-          "sd": 0.0032
+          "mean": 0.0423,
+          "sd": 0.0012
         },
         "long_funded": {
-          "mean": 0.824,
-          "sd": 0.0011
+          "mean": 0.6255,
+          "sd": 0.0041
         },
         "long_low_funded": {
-          "mean": 0.8519,
-          "sd": 0.0106
+          "mean": 0.6828,
+          "sd": 0.0097
         },
         "long_share_of_money": {
-          "mean": 0.5942,
-          "sd": 0.006
+          "mean": 0.7269,
+          "sd": 0.0057
         },
         "fast_share_of_money": {
-          "mean": 0.029,
-          "sd": 0.002
+          "mean": 0.0221,
+          "sd": 0.0011
         },
         "sparse_share_of_money": {
-          "mean": 0.4926,
-          "sd": 0.0051
+          "mean": 0.7306,
+          "sd": 0.0122
         },
         "pets_funded_any": {
-          "mean": 0.1785,
-          "sd": 0.0016
+          "mean": 0.2096,
+          "sd": 0.0008
         },
         "gini": {
-          "mean": 0.834,
-          "sd": 0.0037
+          "mean": 0.8887,
+          "sd": 0.0049
         }
       },
       "need": {
         "raised": {
-          "mean": 489351.2165,
-          "sd": 5679.018
+          "mean": 493329.514,
+          "sd": 4231.2947
         },
         "matched_share": {
-          "mean": 0.2292,
-          "sd": 0.0027
+          "mean": 0.1375,
+          "sd": 0.001
         },
         "surplus_share": {
-          "mean": 0.0439,
-          "sd": 0.0028
+          "mean": 0.0358,
+          "sd": 0.0008
         },
         "long_funded": {
-          "mean": 0.7932,
-          "sd": 0.0038
+          "mean": 0.608,
+          "sd": 0.0049
         },
         "long_low_funded": {
-          "mean": 0.8078,
-          "sd": 0.0118
+          "mean": 0.616,
+          "sd": 0.0079
         },
         "long_share_of_money": {
-          "mean": 0.5652,
-          "sd": 0.0044
+          "mean": 0.703,
+          "sd": 0.001
         },
         "fast_share_of_money": {
-          "mean": 0.021,
+          "mean": 0.0233,
           "sd": 0.0012
         },
         "sparse_share_of_money": {
-          "mean": 0.4481,
-          "sd": 0.0086
+          "mean": 0.6938,
+          "sd": 0.0092
         },
         "pets_funded_any": {
-          "mean": 0.1816,
-          "sd": 0.0015
+          "mean": 0.2106,
+          "sd": 0.0018
         },
         "gini": {
-          "mean": 0.8178,
-          "sd": 0.0029
+          "mean": 0.8834,
+          "sd": 0.0035
         }
       },
       "need+appeal@0.25": {
         "raised": {
-          "mean": 498924.1727,
-          "sd": 5756.1552
+          "mean": 507970.8773,
+          "sd": 2806.8643
         },
         "matched_share": {
-          "mean": 0.2331,
-          "sd": 0.0029
-        },
-        "surplus_share": {
-          "mean": 0.0461,
-          "sd": 0.0025
-        },
-        "long_funded": {
-          "mean": 0.7906,
-          "sd": 0.0053
-        },
-        "long_low_funded": {
-          "mean": 0.7712,
-          "sd": 0.0193
-        },
-        "long_share_of_money": {
-          "mean": 0.5484,
-          "sd": 0.0033
-        },
-        "fast_share_of_money": {
-          "mean": 0.0233,
+          "mean": 0.1414,
           "sd": 0.0008
         },
-        "sparse_share_of_money": {
-          "mean": 0.447,
+        "surplus_share": {
+          "mean": 0.0373,
+          "sd": 0.0013
+        },
+        "long_funded": {
+          "mean": 0.601,
           "sd": 0.0086
         },
+        "long_low_funded": {
+          "mean": 0.5506,
+          "sd": 0.0155
+        },
+        "long_share_of_money": {
+          "mean": 0.6711,
+          "sd": 0.0064
+        },
+        "fast_share_of_money": {
+          "mean": 0.0302,
+          "sd": 0.0037
+        },
+        "sparse_share_of_money": {
+          "mean": 0.6878,
+          "sd": 0.0174
+        },
         "pets_funded_any": {
-          "mean": 0.1842,
-          "sd": 0.0024
+          "mean": 0.2153,
+          "sd": 0.0018
         },
         "gini": {
-          "mean": 0.817,
-          "sd": 0.0025
+          "mean": 0.8889,
+          "sd": 0.0054
         }
       },
       "need+appeal@0.5": {
         "raised": {
-          "mean": 513811.9327,
-          "sd": 4096.8491
+          "mean": 530474.7773,
+          "sd": 5669.895
         },
         "matched_share": {
-          "mean": 0.2398,
-          "sd": 0.002
+          "mean": 0.147,
+          "sd": 0.0017
         },
         "surplus_share": {
-          "mean": 0.0472,
-          "sd": 0.0027
+          "mean": 0.0414,
+          "sd": 0.0024
         },
         "long_funded": {
-          "mean": 0.7786,
-          "sd": 0.0091
+          "mean": 0.5739,
+          "sd": 0.0096
         },
         "long_low_funded": {
-          "mean": 0.7194,
-          "sd": 0.0079
+          "mean": 0.463,
+          "sd": 0.0105
         },
         "long_share_of_money": {
-          "mean": 0.5223,
-          "sd": 0.0067
+          "mean": 0.6205,
+          "sd": 0.0077
         },
         "fast_share_of_money": {
-          "mean": 0.0324,
-          "sd": 0.0011
+          "mean": 0.0488,
+          "sd": 0.001
         },
         "sparse_share_of_money": {
-          "mean": 0.4469,
-          "sd": 0.0067
+          "mean": 0.6777,
+          "sd": 0.0098
         },
         "pets_funded_any": {
-          "mean": 0.1886,
-          "sd": 0.0007
+          "mean": 0.2183,
+          "sd": 0.0023
         },
         "gini": {
-          "mean": 0.8237,
-          "sd": 0.0027
+          "mean": 0.8907,
+          "sd": 0.0036
         }
       },
       "need, rotating": {
         "raised": {
-          "mean": 516467.7289,
-          "sd": 4378.6767
+          "mean": 524831.9829,
+          "sd": 1919.7777
         },
         "matched_share": {
-          "mean": 0.2396,
-          "sd": 0.0019
+          "mean": 0.1443,
+          "sd": 0.0006
         },
         "surplus_share": {
-          "mean": 0.0529,
-          "sd": 0.0024
-        },
-        "long_funded": {
-          "mean": 0.8418,
+          "mean": 0.0488,
           "sd": 0.002
         },
+        "long_funded": {
+          "mean": 0.6443,
+          "sd": 0.0077
+        },
         "long_low_funded": {
-          "mean": 0.8484,
-          "sd": 0.0151
+          "mean": 0.6431,
+          "sd": 0.0032
         },
         "long_share_of_money": {
-          "mean": 0.5411,
-          "sd": 0.0068
+          "mean": 0.6698,
+          "sd": 0.0047
         },
         "fast_share_of_money": {
-          "mean": 0.0285,
-          "sd": 0.0027
+          "mean": 0.03,
+          "sd": 0.0025
         },
         "sparse_share_of_money": {
-          "mean": 0.4512,
-          "sd": 0.0107
+          "mean": 0.6939,
+          "sd": 0.0164
         },
         "pets_funded_any": {
-          "mean": 0.2059,
-          "sd": 0.0021
+          "mean": 0.2362,
+          "sd": 0.0026
         },
         "gini": {
-          "mean": 0.8095,
-          "sd": 0.0023
+          "mean": 0.8861,
+          "sd": 0.0078
         }
       }
     }

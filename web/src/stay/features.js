@@ -17,7 +17,8 @@ const pyWordCount = (s) => s.split(PY_WHITESPACE).filter((w) => w.length > 0).le
  * @param {object} listing raw listing-form fields, same names as the Kaggle CSV
  *   (Type, Name, Age, Breed1, Breed2, Gender, Color1-3, MaturitySize, FurLength,
  *    Vaccinated, Dewormed, Sterilized, Health, Quantity, Fee, State, VideoAmt,
- *    PhotoAmt, Description). State is the PetFinder state id, e.g. 41326.
+ *    PhotoAmt, Description), plus rescuer_listings (how many pets the rescuer has listed,
+ *    this one included), which only the calibrator uses. State is the PetFinder state id, e.g. 41326.
  * @param {object} meta stay_model.meta.json (feature order + state index)
  * @param {number[]|null} text [txt_ev, txt_long] from textScores(), if the model uses text
  * @returns {Float32Array} features in meta.features order
@@ -55,12 +56,17 @@ export function stayFeatures(listing, meta, text = null, override = null) {
 
 /** 0/1 segment indicators used by the calibrator, in meta.calibrator.segments order. */
 export function calibrationSegments(listing, meta, standardPresentation = false) {
+  // rescuer_listings includes this one. Unknown history falls in the reference group (5-29 earlier).
+  const earlier = listing.rescuer_listings == null ? NaN : listing.rescuer_listings - 1;
   const s = {
     seg_no_photo: !standardPresentation && listing.PhotoAmt === 0 ? 1 : 0,
     seg_age_0_2m: listing.Age <= 2 ? 1 : 0,
     seg_age_6_36m: listing.Age >= 6 && listing.Age <= 36 ? 1 : 0,
     seg_qty_4plus: listing.Quantity >= 4 ? 1 : 0,
     seg_cat: listing.Type === 2 ? 1 : 0,
+    seg_first_listing: earlier === 0 ? 1 : 0,
+    seg_earlier_1_4: earlier >= 1 && earlier <= 4 ? 1 : 0,
+    seg_earlier_30plus: earlier >= 30 ? 1 : 0,
   };
   return meta.calibrator.segments.map((k) => s[k]);
 }

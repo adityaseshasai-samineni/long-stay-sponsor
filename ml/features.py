@@ -123,6 +123,24 @@ def calibration_segments(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def earlier_listings(df: pd.DataFrame, seed: int = 0) -> np.ndarray:
+    """How many pets the rescuer had listed before each one, in a RANDOM order per rescuer.
+
+    The data has no dates, so the true order is unknown. The rescuer's total would leak the
+    future: someone who goes on to list 30 pets also had a first one. A random order avoids
+    that, and is right on average if the order says nothing about the wait. It assumes no more
+    than that, but that can't be checked here. ml/need_score.py repeats it with ten orders."""
+    r = pd.Series(np.random.default_rng(seed).random(len(df)), index=df.index)
+    return r.groupby(df["RescuerID"]).rank(method="first").to_numpy().astype(int) - 1
+
+
+def history_segments(earlier) -> pd.DataFrame:
+    """0/1 indicators of rescuer history for the calibrator. 5-29 earlier listings is the reference."""
+    e = np.asarray(earlier)
+    return pd.DataFrame({"seg_first_listing": (e == 0).astype(int), "seg_earlier_1_4": ((e >= 1) & (e <= 4)).astype(int),
+                         "seg_earlier_30plus": (e >= 30).astype(int)})
+
+
 def rescuer_listing_count(df: pd.DataFrame) -> pd.Series:
     """How many listings the rescuer has posted. PetFinder.my knows this at listing
     time; tested as an optional feature only."""

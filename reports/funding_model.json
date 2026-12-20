@@ -118,5 +118,150 @@
    "autodebit": 3.55
   }
  },
- "review_hours_per_1000_new_listings": 1.7
+ "vet_items": {
+  "share_of_cost": 0.666,
+  "average_bill_rm": 221.813
+ },
+ "staff_per_1000_visitors": {
+  "low": {
+   "low": {
+    "minutes": {
+     "identity": 6.0,
+     "receipts": 0.4,
+     "possible copies": 0.3,
+     "reports": 2.5
+    },
+    "hours": 0.15,
+    "hourly_rm": 22.31,
+    "staff_rm": 3.4,
+    "identity_checks_rm": 11.6,
+    "total_rm": 15.0
+   },
+   "central": {
+    "minutes": {
+     "identity": 18.0,
+     "receipts": 0.8,
+     "possible copies": 2.0,
+     "reports": 10
+    },
+    "hours": 0.51,
+    "hourly_rm": 22.31,
+    "staff_rm": 11.5,
+    "identity_checks_rm": 11.6,
+    "total_rm": 23.0
+   },
+   "high": {
+    "minutes": {
+     "identity": 45.0,
+     "receipts": 1.6,
+     "possible copies": 12.0,
+     "reports": 60
+    },
+    "hours": 1.98,
+    "hourly_rm": 22.31,
+    "staff_rm": 44.1,
+    "identity_checks_rm": 11.6,
+    "total_rm": 55.7
+   }
+  },
+  "central": {
+   "low": {
+    "minutes": {
+     "identity": 16.0,
+     "receipts": 2.9,
+     "possible copies": 0.3,
+     "reports": 2.5
+    },
+    "hours": 0.36,
+    "hourly_rm": 22.31,
+    "staff_rm": 8.1,
+    "identity_checks_rm": 30.8,
+    "total_rm": 38.9
+   },
+   "central": {
+    "minutes": {
+     "identity": 48.0,
+     "receipts": 5.8,
+     "possible copies": 2.0,
+     "reports": 10
+    },
+    "hours": 1.1,
+    "hourly_rm": 22.31,
+    "staff_rm": 24.5,
+    "identity_checks_rm": 30.8,
+    "total_rm": 55.3
+   },
+   "high": {
+    "minutes": {
+     "identity": 120.0,
+     "receipts": 11.6,
+     "possible copies": 12.0,
+     "reports": 60
+    },
+    "hours": 3.39,
+    "hourly_rm": 22.31,
+    "staff_rm": 75.7,
+    "identity_checks_rm": 30.8,
+    "total_rm": 106.6
+   }
+  },
+  "high": {
+   "low": {
+    "minutes": {
+     "identity": 32.0,
+     "receipts": 16.7,
+     "possible copies": 0.3,
+     "reports": 2.5
+    },
+    "hours": 0.86,
+    "hourly_rm": 22.31,
+    "staff_rm": 19.1,
+    "identity_checks_rm": 61.7,
+    "total_rm": 80.8
+   },
+   "central": {
+    "minutes": {
+     "identity": 96.0,
+     "receipts": 33.3,
+     "possible copies": 2.0,
+     "reports": 10
+    },
+    "hours": 2.36,
+    "hourly_rm": 22.31,
+    "staff_rm": 52.5,
+    "identity_checks_rm": 61.7,
+    "total_rm": 114.2
+   },
+   "high": {
+    "minutes": {
+     "identity": 240.0,
+     "receipts": 66.6,
+     "possible copies": 12.0,
+     "reports": 60
+    },
+    "hours": 6.31,
+    "hourly_rm": 22.31,
+    "staff_rm": 140.8,
+    "identity_checks_rm": 61.7,
+    "total_rm": 202.5
+   }
+  }
+ },
+ "share_left_for_pets_at_10000_visitors": {
+  "low": {
+   "low": 0.713,
+   "central": 0.597,
+   "high": 0.123
+  },
+  "central": {
+   "low": 0.879,
+   "central": 0.846,
+   "high": 0.744
+  },
+  "high": {
+   "low": 0.935,
+   "central": 0.923,
+   "high": 0.892
+  }
+ }
 }

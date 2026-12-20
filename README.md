@@ -41,10 +41,20 @@ Built for the Kaggle hackathon [PetFinder.my - AI Fur Good](https://www.kaggle.c
 | LightGBM | 0.750 | 0.380 | 1.360 |
 | + description text | 0.758 | 0.385 | 1.356 |
 | + cover-photo appeal | 0.766 | 0.401 | 1.347 |
+| + the rescuer's earlier listings (used in the app) | 0.781 | 0.404 | 1.329 |
+
+The last row counts how many pets the rescuer had listed before. The data has no dates, so each rescuer's
+listings are put in a random order, and the correction never sees the total. It closes the model's biggest gap: for a
+rescuer's first listing, 39% waited 100+ days, and the prediction moves from 31% to 39%
+([results](reports/need_score.json), ten random orders). The need score that ranks the feed, which ignores photos and
+text so that a weak listing can't climb, reaches an AUC of 0.75.
+
+**Who gets into the feed:** pets with one photo and ten words, which is 83% of those that waited 100+ days. The first
+version asked for three photos and 20 words and would have shut out 58% of them.
 
 Monthly sponsorships, tested on the same held-out predictions: the model-sized amount would collect
-99.9% of the cost of care over 90 days, and 99–101% in every fifth of predicted risk. Assuming the
-same wait for every pet gives 91–106%; billing each month's goal gives 148%
+99.8% of the cost of care over 90 days, and 99–101% in every fifth of predicted risk. Assuming the
+same wait for every pet gives 92–106%; billing each month's goal gives 148%
 ([results](reports/monthly_plan.json)).
 
 The copy check, tested on 14,652 cover photos: it asks a person to look at 0.7% of listings and
@@ -53,15 +63,20 @@ crops, but only a third of 30% crops and screenshots ([results](reports/duplicat
 
 **Why rank by need:** pets still waiting after 100 days are 28% of listings but at least 59% of the cost of food
 and routine care ([wait_costs.json](reports/wait_costs.json)). In 400 simulated worlds with randomly drawn, invented donors, the
-app's feed order raised about as much as newest-first (0.88–1.10 times) and sent 2.5 times as much to
-those pets (1.8–3.4 times) ([results](reports/feed_sensitivity.json)).
+app's feed order raised about as much as newest-first (0.92–1.13 times) and sent 2.6 times as much to
+those pets (2.0–3.5 times) ([results](reports/feed_sensitivity.json)).
 
-**Funds against cost:** RM70–2,900 raised per 1,000 visitors (central RM500), against about RM2 of hosting and
-4% in payment fees. The range is wide because it rests on other charities' numbers
+**Funds against cost:** RM70–2,900 raised per 1,000 visitors (central RM500), against about RM2 of hosting,
+4% in payment fees and about RM55 of staff time and identity checks. About 85% is left for the pets. The range is wide because it rests on other charities' numbers
 ([money flow](reports/money_flow.md)).
 
-Known limits: the data is from about 2018–19 and has no dates; need is understated for people
-with a single listing; donor behaviour has only been simulated. The full analysis is in
+**Why there is no server:** the demo is a static site. The models run in the browser, and gifts and published listings
+are saved on the visitor's own device. That keeps it free to run and private, but nothing is shared between visitors. A
+live version needs one small server for the ledger, shared listings and limits.
+
+Known limits: the data is from about 2018–19 and has no dates, so the order of each rescuer's listings is assumed;
+first listings now fill 72% of the top tenth of the feed, so at launch the count must follow the verified person and not
+the account; donor behaviour has only been simulated. The full analysis is in
 [notebooks/long_stay_sponsor.ipynb](notebooks/long_stay_sponsor.ipynb).
 
 ## Run the web app
@@ -102,7 +117,7 @@ uv run python photo_features.py embed adopt mnv2_int8
 uv run python photo_appeal.py                      # photo models compared
 uv run python build_photo.py mnv2_int8 no          # shipped photo model + a score per listing
 uv run python photo_stay.py                        # does appeal predict the wait?
-uv run python need_score.py                        # need score
+uv run python need_score.py                        # need score, rescuer history, entry rule
 uv run python photo_within.py                      # same-rescuer checks
 uv run python whatif_effects.py
 uv run python build_final.py vector+seg yes        # shipped stay model

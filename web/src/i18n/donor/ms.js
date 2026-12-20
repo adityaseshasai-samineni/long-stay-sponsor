@@ -88,7 +88,7 @@ export default {
   "how.checks.h": "Semakan terhadap iklan palsu dan salinan",
   "how.checks.p": "Setiap iklan baharu dibandingkan dengan iklan terdahulu. Jika gambar atau penerangannya sepadan dengan iklan penyelamat lain, atau kosnya luar biasa tinggi, seseorang di PetFinder.my melihatnya sebelum ia masuk ke suapan. Sesiapa sahaja boleh melaporkan iklan, dan bayarannya ditahan sehingga ia disemak. Bilangan bayaran setiap orang dihadkan supaya kad curi tidak boleh diuji.",
   "how.demo.h": "Apa yang disimulasikan dalam demo ini",
-  "how.demo.p": "Pembayaran, bayaran kepada penyelamat, semakan penyelamat, resit dan nama penaja disimulasikan, dan haiwan di sini rekaan sahaja. Ramalan tempoh menunggu, keperluan dan sasaran ialah hasil sebenar model yang dilatih dengan 14,993 iklan lama PetFinder.my.",
+  "how.demo.p": "Pembayaran, bayaran kepada penyelamat, semakan penyelamat, resit dan nama penaja disimulasikan, dan haiwan di sini rekaan sahaja. Ramalan tempoh menunggu, keperluan dan sasaran ialah hasil sebenar model yang dilatih dengan 14,993 iklan lama PetFinder.my. Demo ini tidak menggunakan pelayan: penajaan dan iklan anda disimpan dalam pelayar ini sahaja.",
   "how.link": "Bagaimana wang anda sampai kepada haiwan ini",
 
   // Week 7: monthly sponsorships, updates, publishing from the assistant
@@ -163,6 +163,12 @@ export default {
   "opt.carerHome": "Saya, di rumah",
   "opt.carerShelter": "Pusat perlindungan atau kumpulan penyelamat",
   "hint.carer": "Menentukan harga. Pusat perlindungan membeli makanan secara pukal dan menggunakan klinik kos rendah.",
+  "f.earlier": "Berapa banyak haiwan yang pernah anda iklankan sebelum ini?",
+  "opt.earlier0": "Tiada, ini yang pertama",
+  "opt.earlier1": "1 hingga 4",
+  "opt.earlier5": "5 hingga 29",
+  "opt.earlier30": "30 atau lebih",
+  "hint.earlier": "Dalam iklan lepas, haiwan pertama yang diiklankan seseorang menunggu lebih lama. Apabila dilancarkan, PetFinder.my akan mengisi maklumat ini daripada akaun anda.",
   "pub.checking": "Menyemak gambar dan teks yang disalin…",
   "pub.repost": "Iklan ini menggunakan gambar yang sama dengan {name}, yang sudah anda terbitkan.",
   "pub.samePet": "Haiwan yang sama: kemas kini iklan itu",

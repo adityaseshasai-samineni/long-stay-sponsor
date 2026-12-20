@@ -77,6 +77,8 @@ def main(n_draws: int = 50) -> None:
               "dogs": df.Type.to_numpy() == 1, "cats": df.Type.to_numpy() == 2,
               "age 0-5 months": df.Age.to_numpy() < 6, "age 6-23 months": df.Age.between(6, 23).to_numpy(),
               "age 2 years or more": df.Age.to_numpy() >= 24}
+    earlier = pd.read_csv(ARTIFACTS / "oof_need.csv").set_index("PetID").loc[df.PetID].earlier.to_numpy()
+    groups["rescuer's first listing"], groups["rescuer with 30+ earlier listings"] = earlier == 0, earlier >= 30
     q = pd.qcut(P[:, 4], 5, labels=False)
     for k, name in enumerate(["shortest predicted waits (fifth)", "2nd fifth", "3rd fifth", "4th fifth",
                               "longest predicted waits (fifth)"]):

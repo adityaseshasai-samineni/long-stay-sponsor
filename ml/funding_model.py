@@ -7,6 +7,11 @@ funding_inputs.json. The point is the range and what it depends on, not the cent
   raised per 1,000 visitors, first year
     = 1000 x share who give x gift x ((1 - share monthly) + share monthly x payments in year 1)
 
+Running cost = payment fees + one small server + staff time. Staff check each new rescuer's identity
+result, clinic receipts, possible copies and sponsors' reports. Givers drive most of that work, so it
+is worked out from the same funds case. Every rescuer paid is assumed to be new, which is the most
+work there could be.
+
 Writes reports/funding_model.json and web/public/models/fees.json (fees shown at checkout).
 Run: uv run python ml/funding_model.py
 """
@@ -15,7 +20,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from cost_model import daily_cost
+import numpy as np
+import pandas as pd
+
+from cost_model import daily_cost, funding_goal, one_off_cost
+from cv import ARTIFACTS
 from features import REPORTS, ROOT, load_train
 
 IN = json.loads((Path(__file__).parent / "funding_inputs.json").read_text())
@@ -40,6 +49,29 @@ def per_1000(v: dict) -> dict:
             "payment_fees_rm": round(fees_once + fees_monthly, 1), "fees_share": round((fees_once + fees_monthly) / raised, 4)}
 
 
+def vet_money(df) -> dict:
+    """Share of 90-day care cost that is vet items, and the average bill, at individual prices."""
+    p = pd.read_csv(ARTIFACTS / "oof_cal_vector_seg_text.csv").set_index("PetID").loc[df.PetID][[f"p{k}" for k in range(5)]].to_numpy()
+    g = funding_goal(df, p, 0.0, 90.0, carer="individual")
+    items = one_off_cost(df, p, np.zeros(len(df)), 90.0, "private").to_numpy()
+    return {"share_of_cost": float(g.one_off.sum() / g.goal.sum()), "average_bill_rm": float(items.sum() / (items > 0).sum())}
+
+
+def staff(funds: dict, vet: dict, case: str) -> dict:
+    """Staff time and identity checks behind the first year's funds from 1,000 visitors."""
+    s = IN["staff"]
+    hourly = s["wage_rm_month"] * (1 + s["employer_extra"]) / s["productive_hours_month"]
+    rescuers = funds["givers"]  # at most one new rescuer per giver
+    receipts = (funds["raised_rm"] - funds["payment_fees_rm"]) * vet["share_of_cost"] / vet["average_bill_rm"]
+    minutes = {"identity": rescuers * s["minutes_per_new_rescuer"][case], "receipts": receipts * s["minutes_per_clinic_receipt"][case],
+               "possible copies": s["new_listings_per_1000_visitors"][case] * s["share_of_listings_checked"] * s["minutes_per_listing_check"][case],
+               "reports": s["reports_per_1000_visitors"][case] * s["minutes_per_report"][case]}
+    checks = rescuers * s["identity_check_usd"] * IN["hosting"]["usd_to_myr"]
+    total = sum(minutes.values())
+    return {"minutes": {k: round(v, 1) for k, v in minutes.items()}, "hours": round(total / 60, 2), "hourly_rm": round(hourly, 2),
+            "staff_rm": round(total / 60 * hourly, 1), "identity_checks_rm": round(checks, 1), "total_rm": round(total / 60 * hourly + checks, 1)}
+
+
 def main() -> None:
     cases = {c: {k: IN["funds"][k][c] for k in KEYS} for c in ("low", "central", "high")}
     funds = {c: per_1000(v) for c, v in cases.items()}
@@ -50,6 +82,14 @@ def main() -> None:
     server = h["server_usd_month"] * h["usd_to_myr"]
     hosting = {f"{n:,} visitors a month": round(server / (n / 1000), 2) for n in MONTHLY_VISITORS}
     df = load_train()
+    vet = vet_money(df)
+    people = {c: {work: staff(funds[c], vet, work) for work in ("low", "central", "high")} for c in funds}
+
+    def left(c, work, visitors=10_000):
+        """Share of the money raised that is left for pets after every running cost."""
+        cost = funds[c]["payment_fees_rm"] + server / (visitors / 1000) + people[c][work]["total_rm"]
+        return round(1 - cost / funds[c]["raised_rm"], 3)
+
     pets = df.Quantity.clip(lower=1).to_numpy()
     per_day = {c: round(float(daily_cost(df, carer=c).sum() / pets.sum()), 2) for c in ("shelter", "individual")}
     out = {
@@ -62,7 +102,9 @@ def main() -> None:
         "pet_days_of_food_and_care_per_1000_visitors": {
             c: {carer: round((funds[c]["raised_rm"] - funds[c]["payment_fees_rm"]) / d) for carer, d in per_day.items()} for c in funds},
         "fee_on_a_gift_rm": {f"RM{g}": {m: round(fee(m, g), 2) for m in ("duitnow", "tng", "fpx", "card", "autodebit")} for g in (30, 50, 100)},
-        "review_hours_per_1000_new_listings": round(1000 * IN["review"]["share_of_new_listings"] * IN["review"]["minutes_each"] / 60, 1),
+        "vet_items": {k: round(v, 3) for k, v in vet.items()},
+        "staff_per_1000_visitors": people,
+        "share_left_for_pets_at_10000_visitors": {c: {w: left(c, w) for w in ("low", "central", "high")} for c in funds},
     }
     (REPORTS / "funding_model.json").write_text(json.dumps(out, indent=1))
     fees = {m: {k: IN["fees"][m][k] for k in ("pct", "fixed")} for m in ("duitnow", "tng", "fpx", "card", "autodebit")}

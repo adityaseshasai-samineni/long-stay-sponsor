@@ -133,7 +133,7 @@ export default {
     photos ? `tambah ${photos} gambar` : null,
     words ? `tulis ${words} perkataan lagi` : null,
   ].filter(Boolean).join(" dan ") + ".",
-  "sponsor.bar": "Iklan memerlukan 3 gambar dan penerangan 20 perkataan, supaya penaja dapat melihat siapa yang mereka bantu.",
+  "sponsor.bar": "Iklan memerlukan sekurang-kurangnya 1 gambar dan penerangan 10 perkataan, supaya penaja dapat melihat siapa yang mereka bantu.",
 
   "goal.title": "Kos penjagaan, 30 hari akan datang",
   "goal.range": "Mungkin antara {lo} dan {hi}, bergantung pada bila haiwan ini diambil.",

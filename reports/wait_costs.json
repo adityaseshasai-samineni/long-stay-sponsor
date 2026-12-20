@@ -38,20 +38,20 @@
    "total_care_rm": 1659690,
    "care_cost_reached_by_ranking_first": {
     "top 10%": {
-     "need score": 0.185,
-     "full prediction": 0.187,
+     "need score": 0.192,
+     "full prediction": 0.189,
      "any order": 0.1,
      "perfect knowledge": 0.213
     },
     "top 20%": {
-     "need score": 0.328,
-     "full prediction": 0.325,
+     "need score": 0.356,
+     "full prediction": 0.338,
      "any order": 0.2,
      "perfect knowledge": 0.43
     },
     "top 30%": {
-     "need score": 0.464,
-     "full prediction": 0.454,
+     "need score": 0.483,
+     "full prediction": 0.468,
      "any order": 0.3,
      "perfect knowledge": 0.62
     }
@@ -92,20 +92,20 @@
    "total_care_rm": 2272915,
    "care_cost_reached_by_ranking_first": {
     "top 10%": {
-     "need score": 0.186,
-     "full prediction": 0.188,
+     "need score": 0.193,
+     "full prediction": 0.19,
      "any order": 0.1,
      "perfect knowledge": 0.213
     },
     "top 20%": {
-     "need score": 0.33,
-     "full prediction": 0.326,
+     "need score": 0.357,
+     "full prediction": 0.339,
      "any order": 0.2,
      "perfect knowledge": 0.43
     },
     "top 30%": {
-     "need score": 0.466,
-     "full prediction": 0.455,
+     "need score": 0.484,
+     "full prediction": 0.469,
      "any order": 0.3,
      "perfect knowledge": 0.62
     }

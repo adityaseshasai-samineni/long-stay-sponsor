@@ -9,9 +9,13 @@ Fix:
     presentation fields (photo and video count, name, description length and text
     scores) are replaced by fixed reference values, the medians of eligible listings.
     Need then depends only on the pet and its situation (species, age, breed, health,
-    vet status, litter size, fee, state), never on how much effort went into the listing.
+    vet status, group size, fee, state, the rescuer's earlier listings), never on how much
+    effort went into the listing.
   * ELIGIBILITY for the sponsor feed needs a minimum listing quality, so withholding
-    photos or text can only lose exposure, never gain it.
+    photos or text can only lose exposure, never gain it. The bar is one photo and ten
+    words: comparing listings by the same rescuer, having no photo costs about 13 points, but
+    more photos and longer text make no clear difference (ml/whatif_effects.py). The first
+    version asked for 3 photos and 20 words and shut out 58% of the pets that waited 100+ days.
 
 The full prediction stays in the listing assistant, where it tells the rescuer what the
 listing's presentation is costing them.
@@ -25,8 +29,8 @@ import pandas as pd
 # raise a pet's need, or uploading worse photos would pay.
 PRESENTATION = ["PhotoAmt", "VideoAmt", "has_name", "name_len", "desc_len", "desc_words",
                 "txt_ev", "txt_long", "appeal"]
-MIN_PHOTOS = 3
-MIN_WORDS = 20
+MIN_PHOTOS = 1
+MIN_WORDS = 10
 
 
 def eligible(X: pd.DataFrame) -> np.ndarray:

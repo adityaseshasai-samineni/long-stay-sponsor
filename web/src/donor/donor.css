@@ -193,7 +193,7 @@ figure.gallery.gallery { margin: 0; display: block; }
 .plan-pic .pet-placeholder { display: block; width: 100%; height: 100%; object-fit: cover; }
 .plan-body { display: grid; gap: 0.4rem; justify-items: start; padding: 0.9rem 1.1rem 1rem; }
 .plan-body h3 { font-size: var(--t-md); line-height: 1.2; }
-.plan-body h3 a, .updates a { color: inherit; }
+.plan-body h3 a, .update > p a { color: inherit; }
 .plan-amount { font-weight: 600; font-variant-numeric: tabular-nums; }
 .update { padding: 0.85rem 0; border-bottom: 1px solid var(--rule); line-height: 1.5; }
 .update.fresh > p:first-child::after { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-left: 0.45rem; border-radius: 50%; background: var(--long); }

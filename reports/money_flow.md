@@ -33,7 +33,7 @@ Donor ──pays──▶ PetFinder.my (merchant of record)
 | While a listing is being checked | No payouts and no monthly charges; if it is removed, unused money goes back to the sponsors | One report can't hide a pet, but money can't leave either |
 | Surplus after adoption | Same rescuer's longest-waiting pet, else the highest-need pet in the state; the donor is told | Keeps money where the donor meant it to go |
 | Monthly sponsorships | One consent, then a payment every 30 days until adoption, through [DuitNow AutoDebit](https://docs.developer.paynet.my/docs/duitNow-AutoDebit/introduction/overview) (bank or e-wallet) or a card. Plain FPX stays for single gifts | [FPX needs the payer's approval each time](https://docs.stripe.com/payments/fpx) |
-| Size of the monthly amount | Expected 90-day cost ÷ expected number of payments, from the stay model; donors can give a share of it | On held-out predictions it collects 99.9% of the cost ([monthly_plan.json](monthly_plan.json)) |
+| Size of the monthly amount | Expected 90-day cost ÷ expected number of payments, from the stay model; donors can give a share of it | On held-out predictions it collects 99.8% of the cost ([monthly_plan.json](monthly_plan.json)) |
 | Monthly sponsorship after adoption | The sponsor chooses at checkout: move the same amount to the pet with the highest need in the same state, or stop. They are told first and nothing is charged for 7 days | Steady funding without a subscription trap |
 | Fees | Payment fee from the gift, shown before paying; PetFinder.my keeps an optional tip only | Sustains the platform without a hidden cut |
 | Tax | No deduction claims unless the payee is approved under section 44(6) | Malaysian law; already in the app's receipt text |
@@ -65,17 +65,29 @@ fee) because it lists every method we need, including automatic monthly payments
 | Raised in the first year | RM69 | RM504 | RM2,880 |
 | Payment fees | RM3 | RM20 | RM106 |
 | Hosting, at 10,000 visitors a month | RM2 | RM2 | RM2 |
+| Staff time | RM12 | RM25 | RM53 |
+| Identity checks | RM12 | RM31 | RM62 |
+| **Left for the pets** | **60%** | **85%** | **92%** |
 
 - High uses the average for nonprofit websites, [1.6% of visitors](https://mrbenchmarks.com/website-performance) (mostly US charities).
   Central assumes half of that, because PetFinder.my's visitors come to adopt.
 - Static pages are [free to serve](https://developers.cloudflare.com/pages/functions/pricing/). The cost is one small server
   for the ledger, limits and review queue, [USD 5 a month](https://developers.cloudflare.com/workers/platform/pricing/).
-- Not included: people's time to review about 2 in 100 new listings (about 1.7 hours per 1,000 listings), and identity checks.
+- **People cost far more than computers.** Staff match each new rescuer's bank account to their identity check, read clinic
+  receipts, and look at possible copies and sponsors' reports: about 1.1 hours per 1,000 visitors in the central case.
+- An hour costs RM22, from the [median clerical wage of RM2,693 a month](https://ringgitplus.com/en/blog/education-career/median-salary-climbs-5-3-to-rm2940-in-2025.html),
+  plus employer contributions, over 140 working hours. An identity check with a national registration lookup is
+  [USD 0.92](https://didit.me/solutions/countries/malaysia.md).
+- The minutes per check are our assumptions, and every giver is counted as bringing a new rescuer, which is the most work
+  there could be. With slow checks (15 minutes a rescuer), 74% is left for the pets in the central case and only 12% in the low one.
+- So identity checks should start only when a pet has gifts waiting. Tips or PetFinder.my's own budget must
+  cover about RM57 per 1,000 visitors for people and the server, or it has to come out of the gifts.
 - Every input and its source: [ml/funding_inputs.json](../ml/funding_inputs.json).
 
 ## Questions for PetFinder.my before launch
 
 - Which licensed gateway does it already use, and does that gateway pay out to individuals as well as companies?
-- What does an identity check cost per rescuer?
+- Does it already check rescuers' identities, and what does that cost? Our figure is one vendor's list price.
+- Who would pay for the checks: tips, PetFinder.my's budget or a share of gifts?
 - Are donors happy for unused money from a single gift to move to another pet? Monthly sponsors already choose at checkout.
 - How are payouts to individual rescuers taxed?

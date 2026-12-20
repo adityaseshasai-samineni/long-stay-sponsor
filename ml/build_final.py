@@ -26,7 +26,8 @@ from cv import ARTIFACTS, N_CLASSES, fit_lgbm, make_folds
 from cost_model import export_config, write_parity_fixture
 from export_onnx import export_lgbm_onnx
 from features import (CAT_COLS, CLASS_LABELS, LGBM_CATEGORICAL, LONG_STAY, NUM_COLS, REPORTS, ROOT, TARGET,
-                      calibration_segments, descriptions, load_train, photo_signals, state_index, tabular_frame)
+                      calibration_segments, descriptions, earlier_listings, history_segments, load_train,
+                      photo_signals, state_index, tabular_frame)
 from need import MIN_PHOTOS, MIN_WORDS, standard_presentation, standardize, standardize_segments
 from text_model import TEXT_COLS, build_browser_text_model, fit_matrix, oof_scores, scores, text_features
 
@@ -56,7 +57,10 @@ def main(method: str = "vector+seg", text: str = "no") -> None:
     # Pawpularity photos only, so no adoption outcome leaks in. Missing (NaN) without a photo.
     appeal = photo_signals().set_index("PetID")["appeal"]
     X["appeal"] = df["PetID"].map(appeal).to_numpy(float)
-    seg_df = calibration_segments(df)
+    # How many pets the rescuer listed before, in a random order (see features.earlier_listings).
+    # It only enters the calibrator; the LightGBM model is unchanged.
+    earlier = earlier_listings(df)
+    seg_df = pd.concat([calibration_segments(df).reset_index(drop=True), history_segments(earlier)], axis=1)
     SEG = seg_df.to_numpy(float)
     all_rows = np.arange(len(y))
     if use_text:
@@ -113,7 +117,7 @@ def main(method: str = "vector+seg", text: str = "no") -> None:
     WEB_MODELS.mkdir(parents=True, exist_ok=True)
     info = export_lgbm_onnx(booster, X_deploy, WEB_MODELS / "stay_model.onnx")
     meta = {
-        "version": "week5",
+        "version": "week10",
         "text_model": "text_model.json" if use_text else None,
         "features": list(X_deploy.columns),
         "state_index": {str(k): v for k, v in state_index().items()},
@@ -135,7 +139,8 @@ def main(method: str = "vector+seg", text: str = "no") -> None:
     raw = booster.predict(X_deploy.to_numpy(np.float32))
     proba = cal.predict(raw, SEG) if cal is not None else raw
     PARITY.mkdir(parents=True, exist_ok=True)
-    raw_df = df[RAW_FIELDS].assign(appeal=X["appeal"].to_numpy())
+    # rescuer_listings counts this listing too, as in the app: 1 = the rescuer's first.
+    raw_df = df[RAW_FIELDS].assign(appeal=X["appeal"].to_numpy(), rescuer_listings=earlier + 1)
     listings = raw_df.astype(object).where(raw_df.notna(), None).to_dict("records")
     (PARITY / "raw_listings.json").write_text(json.dumps(listings, ensure_ascii=False))
     med = quantile_day(proba, 0.5)

@@ -33,6 +33,8 @@ export const SECTIONS = [
     title: "sec.listing",
     fields: [
       { key: "carer", label: "f.carer", type: "segmented", options: [["individual", "opt.carerHome"], ["shelter", "opt.carerShelter"]], value: "individual", hint: "hint.carer" },
+      // Values are listing counts with this one included; each stands for its group in calibrationSegments().
+      { key: "rescuer_listings", label: "f.earlier", type: "segmented", options: [[1, "opt.earlier0"], [3, "opt.earlier1"], [15, "opt.earlier5"], [40, "opt.earlier30"]], value: 1, hint: "hint.earlier" },
       { key: "Quantity", label: "f.Quantity", type: "number", min: 1, max: 20, value: 1 },
       { key: "Fee", label: "f.Fee", type: "number", min: 0, max: 3000, step: 10, value: 0, hint: "hint.Fee" },
       { key: "State", label: "f.State", type: "state", value: 41326 },

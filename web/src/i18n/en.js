@@ -135,7 +135,7 @@ export default {
     photos ? `add ${plural(photos, "photo", "photos")}` : null,
     words ? `write ${words} more ${words === 1 ? "word" : "words"}` : null,
   ].filter(Boolean).join(" and ") + ".",
-  "sponsor.bar": "Listings need 3 photos and a 20-word description, so sponsors can see who they are helping.",
+  "sponsor.bar": "Listings need a photo and a description of at least 10 words, so sponsors can see who they are helping.",
 
   "goal.title": "Cost of care, next 30 days",
   "goal.range": "Likely between {lo} and {hi}, depending on when the pet is adopted.",
