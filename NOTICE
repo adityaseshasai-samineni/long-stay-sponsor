@@ -1,0 +1,15 @@
+Long-Stay Sponsor
+Copyright 2026 adityaseshasai-samineni
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository includes a modified copy of MobileNetV2 from the ONNX Model Zoo
+(https://github.com/onnx/models), licensed under the Apache License, Version 2.0.
+Changed here (web/public/models/photo_mnv2_int8.onnx): the classifier layer was removed, so
+the network outputs an embedding, and its input and output were renamed.
+
+The built web app also bundles ONNX Runtime Web (https://github.com/microsoft/onnxruntime),
+Copyright (c) Microsoft Corporation, under the MIT License.
+
+The PetFinder.my competition data is not part of this repository and is not covered by
+this license.

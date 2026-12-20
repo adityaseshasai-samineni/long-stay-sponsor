@@ -2,6 +2,7 @@
 name = "longstay-sponsor"
 version = "0.1.0"
 description = "PetFinder.my AI Fur Good: length-of-stay driven sponsorship"
+license = "Apache-2.0"
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "pandas>=2.2",

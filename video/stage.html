@@ -19,7 +19,7 @@
   #slide h2 { font-size: 40px; line-height: 1.15; letter-spacing: -0.02em; }
   #slide p { font-size: 28px; color: var(--ink2); max-width: 46ch; }
   .bars { display: grid; grid-template-columns: 430px 1fr; gap: 14px 22px; align-items: center; font-size: 24px; }
-  .bars i { display: flex; align-items: center; gap: 14px; font-style: normal; font-weight: 700; }
+  .bars i { white-space: nowrap; display: flex; align-items: center; gap: 14px; font-style: normal; font-weight: 700; }
   .bars b { display: block; height: 30px; border-radius: 0 4px 4px 0; background: #a9bab4; }
   .bars .hi b { background: var(--action); }
   #dot { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(122,47,85,.35); border: 3px solid var(--long);
@@ -56,70 +56,92 @@ async function tap(e, after = 500) {
   await wait(600); d.classList.add("down"); await wait(160); e.click(); d.classList.remove("down"); await wait(250); d.style.opacity = 0; await wait(after);
 }
 const q = (s) => doc().querySelector(s), qa = (s) => [...doc().querySelectorAll(s)];
-const bar = (name, v, label, hi, max = 1) => `<span>${name}</span><i class="${hi ? "hi" : ""}"><b style="width:${Math.round(520 * v / max)}px"></b>${label}</i>`;
+const bar = (name, v, label, hi, max = 1) => `<span>${name}</span><i class="${hi ? "hi" : ""}"><b style="width:${Math.round(430 * v / max)}px"></b>${label}</i>`;
 async function type(sel, text, ms) {
   const e = q(sel); e.focus({ preventScroll: true });
   for (let i = 1; i <= text.length; i += 3) { e.value = text.slice(0, i + 2); e.dispatchEvent(new (win().Event)("input", { bubbles: true })); await wait(ms); }
 }
-function drawnDog(bg) { // a drawing, so no real pet photo appears
+function drawnDog(bg, mirrored) { // a drawing, so no real pet photo appears
   const c = document.createElement("canvas"); c.width = 1200; c.height = 900; const g = c.getContext("2d");
   const oval = (x, y, a, b, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
-  g.fillStyle = bg; g.fillRect(0, 0, 1200, 900);
-  oval(390, 400, 80, 170, "#6f4526"); oval(810, 400, 80, 170, "#6f4526"); oval(600, 440, 230, 230, "#96603a"); oval(600, 540, 120, 90, "#e8d3bd");
+  if (mirrored) { g.translate(1200, 0); g.scale(-1, 1); }
+  g.fillStyle = bg; g.fillRect(0, 0, 1200, 900); oval(170, 800, 260, 130, "#8fa58f");
+  oval(390, 400, 80, 170, "#6f4526"); oval(810, 400, 80, 170, "#6f4526"); oval(600, 440, 230, 230, "#96603a"); oval(700, 390, 100, 120, "#5a3820"); oval(600, 540, 120, 90, "#e8d3bd");
   oval(520, 400, 26, 32, "#181818"); oval(680, 400, 26, 32, "#181818"); oval(600, 500, 38, 26, "#231717");
   return new Promise((r) => c.toBlob((b) => r(new (win().File)([b], "drawing.png", { type: "image/png" })), "image/png"));
 }
 
+async function addPhotos(mirrored) {
+  const dt = new (win().DataTransfer)(); for (const bg of ["#d6e2d6", "#f0e4ce", "#c8d6e8"]) dt.items.add(await drawnDog(bg, mirrored));
+  const input = q("input[type=file]"); input.files = dt.files; input.dispatchEvent(new (win().Event)("change", { bubbles: true }));
+  await wait(1500);
+}
+async function cardTo(sel, stay) { // the kennel card may scroll on its own
+  const e = q(sel); let box = e.parentElement;
+  while (box !== doc().documentElement && !(box.scrollHeight > box.clientHeight + 40 && /auto|scroll/.test(win().getComputedStyle(box).overflowY))) box = box.parentElement;
+  await scrollTo(e, 800, box === doc().documentElement ? null : box); await wait(stay);
+}
+
 window.play = async () => {
   localStorage.clear(); localStorage.setItem("lss-lang", "en"); t0 = performance.now();
-  slide(`<h1>More than 1 in 4 pets are still waiting after 100 days.</h1><p>That is 28% of 14,993 past PetFinder.my listings. The longer they wait, the more their food and vet care cost the rescuer.</p>`);
-  open("index.html"); await wait(8000);
-  slide(`<h1>A “Donate” button can't tell you who will wait.</h1><p>Donors don't know which pet needs help most, what it costs, or what happened next.</p>`); await wait(7000);
-  slide(`<h1>Long-Stay Sponsor</h1><p>It predicts which pets will wait, works out what their care will cost in ringgit, and lets people sponsor them until they are adopted.</p>`); await wait(7500);
+  slide(`<h2>Some pets find a home in days. Others wait more than 100.</h2><p>Pets still waiting after 100 days, in 14,993 past PetFinder.my listings:</p>
+    <div class="bars">${bar("Share of all listings", .28, "28%", false, .6)}${bar("Share of food and care cost", .59, "at least 59%", true, .6)}</div>`);
+  open("index.html"); await wait(8500);
+  slide(`<h1>A “Donate” button can't tell you who will wait.</h1><p>Donors don't know which pet needs help most, what it costs, or what happened next.</p>`); await wait(5500);
+  slide(`<h1>Long-Stay Sponsor</h1><p>It predicts which pets will wait, works out what their care will cost in ringgit, and lets people sponsor them until they are adopted.</p>`); await wait(6500);
 
   cap("The pets that need help most come first", "The feed ranks by predicted wait and by who has had the least money and attention so far, not by the cutest photo."); slide(null);
   await wait(3000); const milo = qa(".pet-card h2 a").find((a) => a.textContent === "Milo").closest("li");
-  await scrollTo(milo, 3500); await wait(2200); await tap(milo.querySelector(".btn"), 800);
-  cap("Meet Milo", "He is 6 and has waited 69 days. Of similar pets, 58% were still waiting after 100 days."); await scrollTo(q(".pet-main"), 900); await wait(6000);
-  cap("A goal with every ringgit explained", "Vet items still to do, plus food for the days Milo is expected to wait. Prices come from Malaysian shelters and clinics."); await scrollTo(q(".pet-goal"), 1000); await wait(6500);
-  cap("Sponsor every month, until adoption", "The monthly amount is sized by the expected wait, so it covers the whole cost and not only this month's."); await scrollTo(q(".freq"), 900); await wait(5500);
+  await scrollTo(milo, 3000); await wait(1500); await tap(milo.querySelector(".btn"), 800);
+  cap("Meet Milo", "He is 6 and has waited 69 days. Of similar pets, 58% were still waiting after 100 days."); await scrollTo(q(".pet-main"), 900); await wait(4500);
+  cap("A goal with every ringgit explained", "Vet items still to do, plus food for the days Milo is expected to wait. Prices come from Malaysian shelters and clinics."); await scrollTo(q(".pet-goal"), 1000); await wait(5000);
+  cap("Sponsor every month, until adoption", "The monthly amount is sized by the expected wait, so it covers the whole cost and not only this month's."); await scrollTo(q(".freq"), 900); await wait(4500);
   await tap(qa("input[name=amount]")[1].parentElement, 900); await tap(q(".pet-goal .btn.big"), 900);
-  cap("You choose what happens next", "When Milo is adopted, the sponsorship can move to the next pet or stop. DuitNow AutoDebit needs one approval."); await wait(6500);
+  cap("You choose what happens next", "When Milo is adopted, the sponsorship can move to the next pet or stop. The payment fee is shown before paying."); await wait(5500);
   const sheet = q("#checkout"); await scrollTo(sheet.scrollHeight, 900, sheet); await tap(q(".co-actions .primary"), 2500);
   await tap(q(".co-done a"), 1200);
   cap("A reason to come back", "The demo can jump ahead a month to show the updates a sponsor would get."); await scrollTo(q(".demo-time"), 900); await wait(2500);
   await tap(qa(".demo-buttons button")[0], 600); await scrollTo(qa(".spon h2").find((h) => h.textContent === "Updates"), 900); await wait(4500);
-  cap("Milo goes home. The sponsorship moves on.", "He was vaccinated, then adopted. The RM50 a month now helps the next pet in need, and the sponsor has time to stop it."); await wait(9000);
+  cap("Milo goes home. The sponsorship moves on.", "He was vaccinated, then adopted. The RM50 a month now helps the next pet in need, and the sponsor has time to stop it."); await wait(7000);
 
-  cap("Rescuers get help too", "As they describe a pet, the models run in their own browser. Nothing they type or upload leaves the device.");
-  await open("assistant.html", "wide"); await wait(1500);
-  await tap(q("input[name=Type][value='1']").parentElement, 500);
-  await type("[data-key=Name] input", "Kopi", 60); await type("[data-key=Age] input", "48", 60); await wait(2500);
-  cap("Only advice the evidence supports", "Tips come from comparing listings by the same rescuer. If a change made no measurable difference, the app says so.");
-  await scrollTo(q("[data-key=Description]"), 900);
-  await type("[data-key=Description] textarea", "Kopi was found behind a kopitiam in Ipoh with an old leg injury that has healed well. He walks nicely on a lead, sleeps through the night and is calm with older children.", 45);
-  const help = q(".card-help"); let box = help.parentElement;
-  while (box !== doc().documentElement && !(box.scrollHeight > box.clientHeight + 40 && /auto|scroll/.test(win().getComputedStyle(box).overflowY))) box = box.parentElement;
-  await scrollTo(help, 900, box === doc().documentElement ? null : box); await wait(5500);
-  if (box !== doc().documentElement) box.scrollTop = 0;
-  const dt = new (win().DataTransfer)(); for (const bg of ["#d6e2d6", "#f0e4ce", "#c8d6e8"]) dt.items.add(await drawnDog(bg));
-  const input = q("input[type=file]"); input.files = dt.files; input.dispatchEvent(new (win().Event)("change", { bubbles: true }));
+  cap("Rescuers get help too", "They add photos and describe the pet. The models run in their own browser, so nothing they type or upload leaves the device.");
+  await open("assistant.html", "wide"); await wait(1000);
+  const story = "Kopi was found behind a kopitiam in Ipoh with an old leg injury that has healed well. He walks nicely on a lead, sleeps through the night and is calm with older children.";
+  await addPhotos(false);
+  await tap(q("input[name=Type][value='1']").parentElement, 400);
+  await type("[data-key=Name] input", "Kopi", 60); await type("[data-key=Age] input", "48", 60); await wait(1200);
+  await scrollTo(q("[data-key=Description]"), 800); await type("[data-key=Description] textarea", story, 40);
   for (let i = 0; i < 60 && !q(".publish-button"); i++) await wait(250);
-  await wait(3500); await scrollTo(0, 700); await wait(1500);
-  cap("Publish, and the pet joins the feed", "A listing needs 3 photos and 20 words. Need is judged as if every listing were complete, so a sparse one can't jump the queue.");
-  await wait(2000); await tap(q(".publish-button"), 1800);
-  await tap(q(".publish-link"), 0); await wait(3500); await scrollTo(60, 600); await wait(5500);
+  cap("Only advice the evidence supports", "Tips come from comparing listings by the same rescuer. If a change made no clear difference, the app says so.");
+  await cardTo(".card-help", 6500);
+  cap("Publish, and Kopi joins the feed", "Need is judged as if every listing were equally complete, so leaving things out can't push a pet up the list.");
+  await cardTo(".publish-button", 1500); await tap(q(".publish-button"), 1800);
+  await tap(q(".publish-link"), 0); await wait(2500); await scrollTo(60, 500); await wait(3500);
 
-  slide(`<h2>Does the prediction work?</h2><p>Telling long-stayers apart (AUC), on rescuers the model has never seen. 0.5 is guessing.</p>
-    <div class="bars">${bar("Guessing", .5, "0.50")}${bar("Simple rules", .67, "0.67")}${bar("Our model, with text and photo", .766, "0.77", true)}</div>`); await wait(9000);
-  slide(`<h2>Does the monthly amount cover the care?</h2><p>Share of the cost it would have collected on past listings. 100% is right.</p>
-    <div class="bars">${bar("Billing each month's goal", 1.484, "148%: overcharges", false, 1.6)}${bar("Sized by expected wait", .999, "99.9%", true, 1.6)}</div>`); await wait(9000);
+  // Someone else posts Kopi's photos, mirrored. The form is filled in behind the caption.
+  cap("What if someone copies Kopi's photos?", "Here another person posts the same photos, mirrored, under a new name.");
+  await open("assistant.html", "wide"); await addPhotos(true);
+  q("input[name=Type][value='1']").click(); await type("[data-key=Name] input", "Buddy", 10); await type("[data-key=Age] input", "36", 10);
+  await type("[data-key=Description] textarea", "Buddy needs help with urgent vet bills. Friendly dog, very good with people and other pets, please sponsor him as soon as you can so he can be treated.", 4);
+  for (let i = 0; i < 60 && !q(".publish-button"); i++) await wait(250);
+  await wait(800); await cardTo(".publish-other", 800); await tap(q(".publish-other"), 500); await cardTo(".publish-button", 300); await tap(q(".publish-button"), 1500);
+  cap("The copy is held for a person to check", "No money can go out meanwhile. The check finds 98 to 100% of copies that were mirrored, recoloured or cropped by 10%.");
+  await wait(1500); await tap(q(".publish-link"), 0); await wait(8000);
 
-  $("#frame").className = "phone"; slide(null); cap("Four languages, almost no running cost", "A static site with no server. The sponsor pages need no model download: the demo pets' predictions are ready in advance.");
+  slide(`<h2>Does it work? Tested on rescuers the model has never seen.</h2>
+    <p>Telling apart pets that wait 100+ days (AUC, 0.5 is guessing)</p>
+    <div class="bars">${bar("Simple rules", .67, "0.67")}${bar("Our model", .764, "0.76", true)}</div>
+    <p>Care cost covered by the monthly amount (100% is right)</p>
+    <div class="bars">${bar("Billing each month's goal", 1.484, "148%, too much", false, 1.8)}${bar("Sized by expected wait", .999, "99.9%", true, 1.8)}</div>`); await wait(12000);
+  slide(`<h2>What it could raise, and what it costs</h2><p>Per 1,000 visitors in the first year, estimated from published giving rates:</p>
+    <div class="bars">${bar("Raised, central estimate", 504, "about RM500", true, 700)}${bar("Payment fees", 20, "RM20", false, 700)}${bar("Server, at 10,000 visitors a month", 2, "RM2", false, 700)}</div>
+    <p>The estimate runs from RM69 to RM2,880. Predictions cost nothing: they run on the visitor's device.</p>`); await wait(10500);
+
+  $("#frame").className = "phone"; slide(null); cap("In four languages, on any phone", "English, Bahasa Melayu, 中文 and தமிழ். The whole sponsor page is under 100 KB.");
   await open("index.html#/pet/demo-013");
-  for (const l of ["ms", "zh", "ta", "en"]) { q(`input[value=${l}]`).click(); await wait(1900); }
-  slide(`<h2>What is real, and what isn't yet</h2><p>Real: the predictions, the need ranking, the costs and the tests, on listings from about 2018–19.</p><p>Simulated: payments, payouts and adoptions. At launch PetFinder.my would collect through a licensed gateway and pay only verified rescuers.</p>`); await wait(10000);
-  slide(`<h1>Long-Stay Sponsor</h1><p>Steady help for the pets that wait longest.</p><p style="color:var(--action);font-weight:700">adityaseshasai-samineni.github.io/long-stay-sponsor</p>`); await wait(6000);
+  for (const l of ["ms", "zh", "ta", "en"]) { q(`input[value=${l}]`).click(); await wait(1300); }
+  slide(`<h2>What is real, and what isn't yet</h2><p>Real: the predictions, the need ranking, the costs and the tests, on listings from about 2018–19.</p><p>Simulated: payments, payouts and adoptions. At launch PetFinder.my would collect through a licensed gateway and pay only verified rescuers.</p>`); await wait(8500);
+  slide(`<h1>Long-Stay Sponsor</h1><p>Steady help for the pets that wait longest.</p><p style="color:var(--action);font-weight:700">adityaseshasai-samineni.github.io/long-stay-sponsor</p>`); await wait(4500);
   window.done = marks;
 };
 </script></body></html>

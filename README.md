@@ -126,4 +126,9 @@ cd ../web && npm run parity && npm run parity:photo   # browser matches Python
 | `notebooks/` | The Kaggle notebook and its source |
 | `reports/` | Results, charts, [user research](reports/kyc_malaysia.md), [money flow](reports/money_flow.md) |
 
-The photo model is built on MobileNetV2 from the ONNX Model Zoo (Apache-2.0).
+## Licence
+
+The code and the trained models are under the [Apache License 2.0](LICENSE): anyone may use, change
+and share them, including commercially. The photo model is built on MobileNetV2 from the ONNX Model
+Zoo, also Apache 2.0 ([credits](NOTICE)). The PetFinder.my competition data is not in this repository
+and is not covered by this licence.

@@ -13,6 +13,7 @@
     "safeguards:check": "node scripts/safeguards_check.mjs",
     "i18n:check": "node scripts/i18n_check.mjs"
   },
+  "license": "Apache-2.0",
   "dependencies": {
     "onnxruntime-web": "^1.31.1"
   },

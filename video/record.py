@@ -4,7 +4,8 @@ Uses what is already on an Ubuntu desktop: Firefox, driven headless through its 
 Marionette port, and GStreamer (VP9 in WebM). Nothing is installed or downloaded.
 
   cd web && npm run build && cd ..
-  python3 video/record.py video/rough_cut.webm          # about 3 minutes, in real time
+  python3 video/record.py video/demo.webm               # about 3 minutes, in real time
+  python3 video/record.py video/cover.png               # the cover image only
 """
 import base64
 import functools
@@ -66,7 +67,8 @@ def main(out: Path) -> None:
     (profile / "user.js").write_text(f'user_pref("layout.css.devPixelsPerPx", "{SCALE}");\n')
     site = work / "site"
     shutil.copytree(ROOT / "web/dist", site)
-    shutil.copy(ROOT / "video/stage.html", site / "stage.html")
+    for page in ("stage.html", "cover.html"):
+        shutil.copy(ROOT / "video" / page, site / page)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
     handler.log_message = lambda *a: None
     http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
@@ -81,6 +83,11 @@ def main(out: Path) -> None:
         dw, dh = m.js("return [1280 - innerWidth, 720 - innerHeight]")
         m("WebDriver:SetWindowRect", {"width": 1280 + dw, "height": 900 + dh})
         print("viewport", m.js("return [innerWidth, innerHeight]"))
+        if out.suffix == ".png":
+            m("WebDriver:Navigate", {"url": f"http://127.0.0.1:{PORT}/cover.html"})
+            body = next(iter(m("WebDriver:FindElement", {"using": "css selector", "value": "body"}).values()))
+            out.write_bytes(base64.b64decode(m("WebDriver:TakeScreenshot", {"id": body, "full": False, "hash": False})))
+            return
         m.js("window.failed = null; play().catch(e => { window.failed = String(e.stack || e) })")
         frames, start = work / "frames", time.time()
         frames.mkdir()
