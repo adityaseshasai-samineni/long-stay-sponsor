@@ -7,10 +7,13 @@
   #cap { position: absolute; left: 64px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
   #cap h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
   #cap p { color: var(--ink2); font-size: 23px; }
+  #cap .langs { list-style: none; padding: 0; display: grid; gap: 6px; font-size: 30px; color: var(--ink2); }
+  #cap .langs li { padding: 6px 16px; border-radius: 10px; justify-self: start; }
+  #cap .langs .on { background: var(--action); color: #fff; font-weight: 700; }
   #frame { position: absolute; background: var(--sheet); overflow: hidden; border: 8px solid var(--ink); }
   #frame.phone { left: 760px; top: 22px; width: 346px; height: 676px; border-radius: 34px; }
   #frame.wide { left: 560px; top: 60px; width: 690px; height: 600px; border-radius: 14px; border-width: 6px; }
-  iframe { border: 0; transform-origin: 0 0; background: var(--bg); }
+  iframe { border: 0; transition: opacity .15s; transform-origin: 0 0; background: var(--bg); }
   .phone iframe { width: 390px; height: 780px; transform: scale(.8462); }
   .wide iframe { width: 960px; height: 833px; transform: scale(.7063); }
   #slide { position: absolute; inset: 0; background: var(--bg); padding: 0 110px; display: none; flex-direction: column; justify-content: center; gap: 26px; }
@@ -127,21 +130,27 @@ window.play = async () => {
   for (let i = 0; i < 60 && !q(".publish-button"); i++) await wait(250);
   await wait(800); await cardTo(".publish-other", 800); await tap(q(".publish-other"), 500); await cardTo(".publish-button", 300); await tap(q(".publish-button"), 1500);
   cap("The copy is held for a person to check", "No money can go out meanwhile. The check finds 98 to 100% of copies that were mirrored, recoloured or cropped by 10%.");
-  await wait(1500); await tap(q(".publish-link"), 0); await wait(8000);
+  await wait(1500); await tap(q(".publish-link"), 0); await wait(6500);
 
   slide(`<h2>Does it work? Tested on rescuers the model has never seen.</h2>
     <p>Telling apart pets that wait 100+ days (AUC, 0.5 is guessing)</p>
     <div class="bars">${bar("Simple rules", .67, "0.67")}${bar("Need score, which orders the feed", .746, "0.75", true)}${bar("Full prediction, which sets the costs", .781, "0.78", true)}</div>
     <p>Care cost covered by the monthly amount (100% is right)</p>
-    <div class="bars">${bar("Billing each month's goal", 1.485, "148%, too much", false, 1.8)}${bar("Sized by expected wait", .998, "99.8%", true, 1.8)}</div>`); await wait(12000);
+    <div class="bars">${bar("Billing each month's goal", 1.485, "148%, too much", false, 1.8)}${bar("Sized by expected wait", .998, "99.8%", true, 1.8)}</div>`); await wait(10500);
   slide(`<h2>What it could raise, and what it costs</h2><p>Per 1,000 visitors in the first year, estimated from published giving rates:</p>
     <div class="bars">${bar("Raised, central estimate", 504, "about RM500", true, 700)}${bar("Staff time and identity checks", 55, "RM55", false, 700)}${bar("Payment fees", 20, "RM20", false, 700)}${bar("Server, at 10,000 visitors a month", 2, "RM2", false, 700)}</div>
     <p>About 85% reaches the pets. The estimate is rough: from RM69 to RM2,880 raised.</p>`); await wait(10500);
 
-  $("#frame").className = "phone"; slide(null); cap("In four languages, on any phone", "English, Bahasa Melayu, 中文 and தமிழ். The whole sponsor page is under 100 KB.");
-  await open("index.html#/pet/demo-013");
-  for (const l of ["ms", "zh", "ta", "en"]) { q(`input[value=${l}]`).click(); await wait(1300); }
-  slide(`<h2>What is real, and what isn't yet</h2><p>Real: the predictions, the need ranking, the costs and the tests, on listings from about 2018–19.</p><p>Simulated: payments, payouts and adoptions. At launch PetFinder.my would collect through a licensed gateway and pay only verified rescuers.</p>`); await wait(8500);
+  // One pet's goal and sponsor button, shown in each language in turn.
+  const langs = { en: "English", ms: "Bahasa Melayu", zh: "中文", ta: "தமிழ்" };
+  const langCap = (on) => { $("#cap").innerHTML = `<h1>In four languages, on any phone</h1><ul class="langs">${Object.entries(langs).map(([k, n]) => `<li lang="${k}" class="${k === on ? "on" : ""}">${n}</li>`).join("")}</ul><p>The whole sponsor page is under 100 KB.</p>`; mark(`Language: ${langs[on]}`); };
+  $("#frame").className = "phone"; langCap("en"); await open("index.html#/pet/demo-057"); slide(null); await wait(500);
+  await tap(q("input[value=ms]").parentElement, 0); langCap("ms"); await wait(700);
+  await scrollTo(q(".pet-goal"), 700); await wait(2300);
+  for (const l of ["zh", "ta"]) { // fade over the redraw, which starts at the top of the page
+    app.style.opacity = 0; await wait(180); q(`input[value=${l}]`).click(); langCap(l); await wait(150); await scrollTo(q(".pet-goal"), 1); await wait(60); app.style.opacity = 1; await wait(2500);
+  }
+  slide(`<h2>What is real, and what isn't yet</h2><p>Real: the predictions, the need ranking, the costs and the tests, on listings from about 2018–19.</p><p>Simulated: payments, payouts and adoptions. At launch PetFinder.my would collect through a licensed gateway and pay only verified rescuers.</p>`); await wait(8000);
   slide(`<h1>Long-Stay Sponsor</h1><p>Steady help for the pets that wait longest.</p><p style="color:var(--action);font-weight:700">adityaseshasai-samineni.github.io/long-stay-sponsor</p>`); await wait(4500);
   window.done = marks;
 };

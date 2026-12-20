@@ -39,9 +39,9 @@ Built for the Kaggle hackathon [PetFinder.my - AI Fur Good](https://www.kaggle.c
 | Rule table | 0.670 | 0.235 | 1.416 |
 | Logistic regression | 0.744 | 0.364 | 1.377 |
 | LightGBM | 0.750 | 0.380 | 1.360 |
-| + description text | 0.758 | 0.385 | 1.356 |
-| + cover-photo appeal | 0.766 | 0.401 | 1.347 |
-| + the rescuer's earlier listings (used in the app) | 0.781 | 0.404 | 1.329 |
+| + description text | 0.758 | 0.384 | 1.356 |
+| + cover-photo appeal | 0.764 | 0.398 | 1.349 |
+| + the rescuer's earlier listings (used in the app) | 0.780 | 0.403 | 1.331 |
 
 The last row counts how many pets the rescuer had listed before. The data has no dates, so each rescuer's
 listings are put in a random order, and the correction never sees the total. It closes the model's biggest gap: for a
@@ -75,7 +75,7 @@ are saved on the visitor's own device. That keeps it free to run and private, bu
 live version needs one small server for the ledger, shared listings and limits.
 
 Known limits: the data is from about 2018–19 and has no dates, so the order of each rescuer's listings is assumed;
-first listings now fill 72% of the top tenth of the feed, so at launch the count must follow the verified person and not
+first listings now fill 73% of the top tenth of the feed, so at launch the count must follow the verified person and not
 the account; donor behaviour has only been simulated. The full analysis is in
 [notebooks/long_stay_sponsor.ipynb](notebooks/long_stay_sponsor.ipynb).
 
