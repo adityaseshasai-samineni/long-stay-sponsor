@@ -128,7 +128,7 @@
     "minutes": {
      "identity": 6.0,
      "receipts": 0.4,
-     "possible copies": 0.3,
+     "flagged listings": 0.4,
      "reports": 2.5
     },
     "hours": 0.15,
@@ -141,27 +141,27 @@
     "minutes": {
      "identity": 18.0,
      "receipts": 0.8,
-     "possible copies": 2.0,
+     "flagged listings": 2.5,
      "reports": 10
     },
-    "hours": 0.51,
+    "hours": 0.52,
     "hourly_rm": 22.31,
-    "staff_rm": 11.5,
+    "staff_rm": 11.6,
     "identity_checks_rm": 11.6,
-    "total_rm": 23.0
+    "total_rm": 23.2
    },
    "high": {
     "minutes": {
      "identity": 45.0,
      "receipts": 1.6,
-     "possible copies": 12.0,
+     "flagged listings": 15.0,
      "reports": 60
     },
-    "hours": 1.98,
+    "hours": 2.03,
     "hourly_rm": 22.31,
-    "staff_rm": 44.1,
+    "staff_rm": 45.2,
     "identity_checks_rm": 11.6,
-    "total_rm": 55.7
+    "total_rm": 56.8
    }
   },
   "central": {
@@ -169,7 +169,7 @@
     "minutes": {
      "identity": 16.0,
      "receipts": 2.9,
-     "possible copies": 0.3,
+     "flagged listings": 0.4,
      "reports": 2.5
     },
     "hours": 0.36,
@@ -182,27 +182,27 @@
     "minutes": {
      "identity": 48.0,
      "receipts": 5.8,
-     "possible copies": 2.0,
+     "flagged listings": 2.5,
      "reports": 10
     },
-    "hours": 1.1,
+    "hours": 1.11,
     "hourly_rm": 22.31,
-    "staff_rm": 24.5,
+    "staff_rm": 24.7,
     "identity_checks_rm": 30.8,
-    "total_rm": 55.3
+    "total_rm": 55.5
    },
    "high": {
     "minutes": {
      "identity": 120.0,
      "receipts": 11.6,
-     "possible copies": 12.0,
+     "flagged listings": 15.0,
      "reports": 60
     },
-    "hours": 3.39,
+    "hours": 3.44,
     "hourly_rm": 22.31,
-    "staff_rm": 75.7,
+    "staff_rm": 76.8,
     "identity_checks_rm": 30.8,
-    "total_rm": 106.6
+    "total_rm": 107.7
    }
   },
   "high": {
@@ -210,12 +210,12 @@
     "minutes": {
      "identity": 32.0,
      "receipts": 16.7,
-     "possible copies": 0.3,
+     "flagged listings": 0.4,
      "reports": 2.5
     },
     "hours": 0.86,
     "hourly_rm": 22.31,
-    "staff_rm": 19.1,
+    "staff_rm": 19.2,
     "identity_checks_rm": 61.7,
     "total_rm": 80.8
    },
@@ -223,40 +223,40 @@
     "minutes": {
      "identity": 96.0,
      "receipts": 33.3,
-     "possible copies": 2.0,
+     "flagged listings": 2.5,
      "reports": 10
     },
     "hours": 2.36,
     "hourly_rm": 22.31,
-    "staff_rm": 52.5,
+    "staff_rm": 52.7,
     "identity_checks_rm": 61.7,
-    "total_rm": 114.2
+    "total_rm": 114.4
    },
    "high": {
     "minutes": {
      "identity": 240.0,
      "receipts": 66.6,
-     "possible copies": 12.0,
+     "flagged listings": 15.0,
      "reports": 60
     },
-    "hours": 6.31,
+    "hours": 6.36,
     "hourly_rm": 22.31,
-    "staff_rm": 140.8,
+    "staff_rm": 141.9,
     "identity_checks_rm": 61.7,
-    "total_rm": 202.5
+    "total_rm": 203.6
    }
   }
  },
  "share_left_for_pets_at_10000_visitors": {
   "low": {
    "low": 0.713,
-   "central": 0.597,
-   "high": 0.123
+   "central": 0.594,
+   "high": 0.107
   },
   "central": {
    "low": 0.879,
    "central": 0.846,
-   "high": 0.744
+   "high": 0.742
   },
   "high": {
    "low": 0.935,

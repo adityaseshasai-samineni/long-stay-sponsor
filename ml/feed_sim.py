@@ -134,6 +134,9 @@ class Sim:
             return self.appeal_pred_z[live]
         if ranker == "random":
             return self.rng.random(live.sum())
+        if ranker.startswith("longest waiting"):  # no model: days since the listing was posted
+            waited = np.clip(day - self.arrive[live], 0, None)
+            return waited if "rotating" not in ranker else (waited + 1) / (1 + self.impr_since[live] / self.rotation)
         if ranker == "need (full model)":
             return self.need(day, live, full=True)
         need = self.need(day, live)

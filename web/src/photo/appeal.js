@@ -2,6 +2,7 @@
 // plus image statistics for photo tips. Model files come from ml/build_photo.py.
 import { imageStats, squash, toInput } from "./preprocess.js";
 import { signature } from "./signature.js";
+import { petChance } from "./pet.js";
 
 /** Score one squashed image. Returns { appeal, embedding }. */
 export async function appealFromImage(ort, session, head, img) {
@@ -18,12 +19,12 @@ export async function appealFromImage(ort, session, head, img) {
   return { appeal: Math.min(Math.max(score, lo), hi), embedding: e };
 }
 
-/** Pixels -> squashed image + stats + appeal. */
-export async function scorePixels(ort, session, head, pixels, width, height, channels = 4) {
+/** Pixels -> squashed image + stats + appeal + does it show a pet (petCheck from photo/pet.js). */
+export async function scorePixels(ort, session, head, petCheck, pixels, width, height, channels = 4) {
   const img = squash(pixels, width, height, channels);
   const stats = imageStats(img, width, height);
   const { appeal, embedding } = await appealFromImage(ort, session, head, img);
-  return { appeal, stats, signature: signature(img, embedding) };
+  return { appeal, stats, signature: signature(img, embedding), hasPet: petChance(petCheck, embedding) >= petCheck.min };
 }
 
 /** Browser only: decode a File/Blob (EXIF orientation applied) to RGBA pixels. */

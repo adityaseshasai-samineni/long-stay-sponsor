@@ -61,13 +61,21 @@ The copy check, tested on 14,652 cover photos: it asks a person to look at 0.7% 
 finds 98–100% of copies that were shrunk, recoloured, mirrored, captioned or cropped by 10%, 89% of 20%
 crops, but only a third of 30% crops and screenshots ([results](reports/duplicates.json)).
 
+Two more checks send a listing to a person: no photo shows a dog or cat (0.5% of real listings; caught 87 of 98 pictures
+without a pet, a small and easy test), or most of the description isn't words the text model knows (1 of 13,580 real
+descriptions) ([results](reports/listing_checks.json)).
+
 **Why rank by need:** pets still waiting after 100 days are 28% of listings but at least 59% of the cost of food
 and routine care ([wait_costs.json](reports/wait_costs.json)). In 400 simulated worlds with randomly drawn, invented donors, the
 app's feed order raised about as much as newest-first (0.92–1.13 times) and sent 2.6 times as much to
 those pets (2.0–3.5 times) ([results](reports/feed_sensitivity.json)).
 
+**Against "longest waiting first", which needs no model:** that order, with the same rotation, already sends 2.4 times as much.
+Ours sends 1.08 times as much again (0.88–1.24), and more in 79% of worlds. The model's clearer advantage is time: among pets
+listed for under 30 days, 71% of its top tenth waited 100+ days, against 50% for days waited ([results](reports/early_need.json)).
+
 **Funds against cost:** RM70–2,900 raised per 1,000 visitors (central RM500), against about RM2 of hosting,
-4% in payment fees and about RM55 of staff time and identity checks. About 85% is left for the pets. The range is wide because it rests on other charities' numbers
+4% in payment fees and about RM56 of staff time and identity checks. About 85% is left for the pets. The range is wide because it rests on other charities' numbers
 ([money flow](reports/money_flow.md)).
 
 **Why there is no server:** the demo is a static site. The models run in the browser, and gifts and published listings
@@ -87,7 +95,7 @@ npm ci
 npm run dev          # http://localhost:5173/ and /assistant.html
 npm run build        # static site in web/dist/
 npm run i18n:check   # every language has the same strings
-npm run safeguards:check   # copy check, limits and review rules (needs the photo fixtures)
+npm run safeguards:check   # copy, pet and text checks, limits and review rules (copy check needs the photo fixtures)
 ```
 
 Pushing to `main` deploys the site to GitHub Pages (`.github/workflows/pages.yml`).
@@ -123,6 +131,8 @@ uv run python whatif_effects.py
 uv run python build_final.py vector+seg yes        # shipped stay model
 uv run python monthly_plan.py                      # monthly amounts, tested on held-out predictions
 uv run python duplicates.py                        # copied photos and text
+uv run python listing_checks.py                    # does a photo show a pet, is the text readable
+uv run python early_need.py                        # the need score against days waited
 uv run python feed_sim.py                          # simulated donors (synthetic)
 uv run python wait_costs.py                        # what long waits cost
 uv run python feed_sensitivity.py                  # feed orders in 400 simulated worlds

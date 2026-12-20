@@ -52,7 +52,8 @@ function goalBlock(goal30, goal90, l) {
     h("h3", null, l.Quantity > 1 ? t("goal.titleGroup", { n: l.Quantity }) : t("goal.title")),
     h("p", "goal-figure", rm(goal30.goal)),
     l.Quantity > 1 ? h("p", "goal-range", t("goal.each", { each: rm(goal30.goal / l.Quantity) })) : null,
-    h("p", "goal-range", t("goal.range", { lo: rm(goal30.goal_p10), hi: rm(goal30.goal_p90) })),
+    // Nearly certain to stay the whole month: there is no range worth showing.
+    goal30.goal_p90 - goal30.goal_p10 < 5 ? null : h("p", "goal-range", t("goal.range", { lo: rm(goal30.goal_p10), hi: rm(goal30.goal_p90) })),
     h("table", "goal-items",
       h("tbody", null, rows.map(([k, v]) => h("tr", null, h("th", null, k), h("td", null, rm(v)))))),
     h("p", "goal-note", t("goal.note", { g90: rm(goal90.goal), prices: t(`prices.${l.carer ?? "shelter"}`) })));
@@ -145,7 +146,7 @@ export function renderCard(root, { listing: l, labels, pred, need, goal30, goal9
   const tips = [];
   if (!l.Description.trim()) tips.push(t("tips.describe"));
   if (best) tips.push(t("tips.betterCover", { best: Math.round(best.appeal), cover: Math.round(cover?.appeal ?? 0) }));
-  for (const tip of cover?.tips ?? []) tips.push(t("tips.cover", { text: t(`tip.${tip.stat}`) }));
+  for (const tip of cover?.hasPet ? cover.tips ?? [] : []) tips.push(t("tips.cover", { text: t(`tip.${tip.stat}`) }));
   const tipBlock = tips.length
     ? h("section", "card-tips", h("h3", null, t("tips.title")), h("ul", null, tips.map((x) => h("li", null, x))))
     : null;

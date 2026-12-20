@@ -36,7 +36,7 @@ RANGES = {  # (low, high, log scale)
     "size of gifts": (0.5, 3.0, True),
     "share who only look at dogs": (0.15, 0.60, False),
 }
-ORDERS = ["newest", "random", "appeal", "need", "need, rotating"]
+ORDERS = ["newest", "random", "appeal", "longest waiting, rotating", "need", "need, rotating"]
 _POP = None
 
 
@@ -82,6 +82,10 @@ def main(n: int = 200) -> None:
             "raised_ratio": spread(ratio), "worlds_that_raise_at_least_as_much": round(float((ratio >= 1).mean()), 3),
             "money_reaching_100plus_day_pets_ratio": spread(reach),
             "care_cost_covered_ratio": spread(matched[o] / matched["newest"])}
+    # The model against its free rival: the same rotation, ordered by days waited.
+    ours, rival = (raised[o] * long_[o] for o in ("need, rotating", "longest waiting, rotating"))
+    out["need_against_longest_waiting"] = {"money_reaching_100plus_day_pets_ratio": spread(ours / rival),
+                                           "worlds_where_need_sends_more": round(float((ours > rival).mean()), 3)}
     inputs = pd.DataFrame(worlds)
     o = "need, rotating"
     for name, y in (("raised_ratio", raised[o] / raised["newest"]), ("points_to_100plus_day_pets", long_[o] - long_["newest"])):

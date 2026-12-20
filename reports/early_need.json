@@ -1,0 +1,26 @@
+{
+ "all": {
+  "in the feed": 6375.85,
+  "wait 100+ days": 0.547,
+  "AUC, days waited": 0.716,
+  "AUC, need": 0.797,
+  "top tenth right, days waited": 0.89,
+  "top tenth right, need": 0.926
+ },
+ "listed under 30 days": {
+  "in the feed": 3039.55,
+  "wait 100+ days": 0.379,
+  "AUC, days waited": 0.585,
+  "AUC, need": 0.741,
+  "top tenth right, days waited": 0.501,
+  "top tenth right, need": 0.709
+ },
+ "listed 30 to 90 days": {
+  "in the feed": 3336.3,
+  "wait 100+ days": 0.699,
+  "AUC, days waited": 0.659,
+  "AUC, need": 0.765,
+  "top tenth right, days waited": 0.928,
+  "top tenth right, need": 0.956
+ }
+}

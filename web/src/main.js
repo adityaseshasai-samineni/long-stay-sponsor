@@ -14,6 +14,7 @@ import { nameInSentence } from "./i18n/names.js";
 import { findCopy } from "./safeguards/copies.js";
 import { REVIEW_GOAL } from "./safeguards/limits.js";
 import { addReview, forget, reviewState } from "./safeguards/review.js";
+import { readable, vocabulary } from "./safeguards/words.js";
 
 const form = document.getElementById("listing");
 const card = document.getElementById("card");
@@ -176,7 +177,7 @@ async function addPhotos(files) {
 }
 
 function bestPhoto() {
-  const done = state.photos.filter((p) => p.status === "done");
+  const done = state.photos.filter((p) => p.status === "done" && p.hasPet);
   return done.length ? done.reduce((a, b) => (b.appeal > a.appeal ? b : a)) : null;
 }
 
@@ -199,7 +200,7 @@ function renderPhotos() {
     const isCover = i === 0;
     const note = p.status === "checking" ? t("photo.checking")
       : p.status === "error" ? t("photo.error")
-      : t("photo.appeal", { score: Math.round(p.appeal) });
+      : p.hasPet ? t("photo.appeal", { score: Math.round(p.appeal) }) : t("photo.nopet");
     return el("li", { class: "photo" + (p === best && state.photos.length > 1 ? " best" : "") },
       el("img", { src: p.url, alt: t("photo.alt", { n: i + 1 }) }),
       el("div", { class: "photo-meta" },
@@ -207,7 +208,7 @@ function renderPhotos() {
         isCover ? el("p", { class: "photo-tag" }, t("photo.cover")) : null,
         p === best && state.photos.length > 1 && !isCover
           ? el("button", { type: "button", class: "link", onclick: () => makeCover(p) }, t("photo.useCover")) : null,
-        (p.tips ?? []).map((tip) => el("p", { class: "photo-tip" }, t(`tip.${tip.stat}`))),
+        (p.hasPet ? p.tips ?? [] : []).map((tip) => el("p", { class: "photo-tip" }, t(`tip.${tip.stat}`))),
         el("button", { type: "button", class: "link quiet", onclick: () => removePhoto(p) }, t("photo.remove"))));
   }));
 }
@@ -274,23 +275,25 @@ function schedule() {
 // ------------------------------------------------------------------ publish to the donor feed
 // Before a listing goes live it is compared with earlier ones (safeguards/copies.js).
 //   the same rescuer's photo   -> ask: same pet (update, the wait carries on) or another pet?
-//   another rescuer's photo or text, or an unusually high cost -> a person looks first
-const live = { id: null, snapshot: null, status: null, match: null, asOther: false };
+//   another rescuer's photo or text, no dog or cat in any photo, text that isn't words,
+//   or an unusually high cost -> a person looks first
+const live = { id: null, snapshot: null, status: null, match: null, reason: null, asOther: false };
 const demoPets = () => (demoPets.list ??= fetch(import.meta.env.BASE_URL + "data/demo_pets.json").then((r) => r.json()).then((d) => d.pets));
 // Listings that are held or removed don't count: a copier's listing must not block the pet's real rescuer.
 const earlier = async () => [...published().filter((p) => !["held", "removed"].includes(reviewState(p.PetID))), ...(await demoPets().catch(() => [])).map((p) => ({ ...p, rescuer: p.PetID }))];
 
 function publishState(snapshot, data) {
-  const on = live.id && isPublished(live.id), state = on ? reviewState(live.id) : null;
+  const on = live.id && isPublished(live.id), review = on ? reviewState(live.id) : null;
   let status = live.status ?? "new";
   if (!["checking", "repost", "failed"].includes(status)) {
-    status = !on || state === "removed" ? "new" : state === "held" ? "held" : live.snapshot === snapshot ? "live" : "changed";
+    status = !on || review === "removed" ? "new" : review === "held" ? "held" : live.snapshot === snapshot ? "live" : "changed";
   }
+  if (state.photos.some((p) => p.status === "checking")) status = "checking"; // wait for the photo checks
   if (status === "repost" && live.snapshot !== snapshot) status = live.status = "new"; // edited since we asked
   const run = (opts) => () => publishListing(data, snapshot, opts);
   return {
     status, href: `${import.meta.env.BASE_URL}#/${status === "held" ? "review" : `pet/${live.id}`}`,
-    name: live.match ? nameInSentence(live.match.pet) : "", reason: live.match?.kind ?? "goal", max: rm(REVIEW_GOAL), edited: live.snapshot !== snapshot,
+    name: live.match ? nameInSentence(live.match.pet) : "", reason: live.match?.kind ?? live.reason ?? "goal", max: rm(REVIEW_GOAL), edited: live.snapshot !== snapshot,
     canActAsOther: published().length > 0, asOther: live.asOther,
     verified: published().find((p) => p.PetID === live.id)?.verified ?? false,
     on: { publish: run({}), samePet: run({ replace: live.match?.pet.PetID }), otherPet: run({ newPet: true }),
@@ -310,12 +313,14 @@ async function publishListing({ l, pred, need, goal, cover, photos }, snapshot, 
       Object.assign(live, { status: "repost", match });
     } else {
       const copied = match && !match.sameRescuer ? match : null;
+      state.vocab ??= vocabulary(state.stay.text);
+      const reason = !photos.some((p) => p.hasPet) ? "nopet" : !readable(l.Description, state.vocab) ? "words" : goal > REVIEW_GOAL ? "goal" : null;
       live.id = publish({ id, listing: l, pred, need, rescuer, signatures: listing.signatures, model: state.stay.meta.version,
         cover: cover ? await thumbnail(cover.file) : null });
       forget(live.id); // a new version is checked afresh
       if (copied) addReview({ petId: live.id, kind: copied.kind, otherId: copied.pet.PetID });
-      else if (goal > REVIEW_GOAL) addReview({ petId: live.id, kind: "goal" });
-      Object.assign(live, { status: null, match: copied });
+      else if (reason) addReview({ petId: live.id, kind: reason });
+      Object.assign(live, { status: null, match: copied, reason });
     }
   } catch (err) {
     console.error(err);
@@ -329,8 +334,8 @@ async function publishListing({ l, pred, need, goal, cover, photos }, snapshot, 
 async function render() {
   const { stay } = state;
   const cover = state.photos[0]?.status === "done" ? state.photos[0] : null;
-  // The stay model uses the cover photo's predicted appeal (missing until it is scored).
-  const l = { ...state.listing, appeal: cover ? cover.appeal : null };
+  // The stay model uses the cover photo's predicted appeal (missing until it is scored, or if it shows no pet).
+  const l = { ...state.listing, appeal: cover?.hasPet ? cover.appeal : null };
   if (l.Type == null) {
     renderChooseSpecies(card);
     toggle.querySelector(".card-toggle-wait").textContent = t("bar.choose");
@@ -348,7 +353,7 @@ async function render() {
   renderCard(card, {
     listing: l, labels: state.labels, pred, need, goal30, goal90, helps,
     publish: publishState(snapshot, { l, pred, need, goal: goal30.goal, cover, photos: state.photos.filter((p) => p.signature) }),
-    cover, best: best && best !== cover && best.appeal - (cover?.appeal ?? 0) >= 5 ? best : null,
+    cover, best: best && best !== cover && (!cover || cover.hasPet) && best.appeal - (cover?.appeal ?? 0) >= 5 ? best : null,
   });
   const w = waitSummary(pred);
   toggle.querySelector(".card-toggle-wait").textContent = w.bar; // compact wording for the bar

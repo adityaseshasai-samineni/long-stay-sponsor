@@ -67,7 +67,7 @@ fee) because it lists every method we need, including automatic monthly payments
 | Hosting, at 10,000 visitors a month | RM2 | RM2 | RM2 |
 | Staff time | RM12 | RM25 | RM53 |
 | Identity checks | RM12 | RM31 | RM62 |
-| **Left for the pets** | **60%** | **85%** | **92%** |
+| **Left for the pets** | **59%** | **85%** | **92%** |
 
 - High uses the average for nonprofit websites, [1.6% of visitors](https://mrbenchmarks.com/website-performance) (mostly US charities).
   Central assumes half of that, because PetFinder.my's visitors come to adopt.

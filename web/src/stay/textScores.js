@@ -17,7 +17,7 @@ function isCombining(cp) {
 }
 
 // sklearn strip_accents_unicode: unchanged if ASCII, else NFKD minus combining characters.
-function stripAccents(s) {
+export function stripAccents(s) {
   if (/^[\x00-\x7f]*$/.test(s)) return s;
   let out = "";
   for (const ch of s.normalize("NFKD")) if (!isCombining(ch.codePointAt(0))) out += ch;

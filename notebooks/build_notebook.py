@@ -492,18 +492,21 @@ run(feed_sensitivity, 150)
 fs = json.loads((REPORTS / "feed_sensitivity.json").read_text())
 print(f"{fs['worlds']} worlds; ranges:", fs["ranges"])
 cmp = fs["compared_with_newest_first"]
-orders = ["appeal", "random", "need", "need, rotating"]
-fig, axes = plt.subplots(1, 2, figsize=(9, 2.6), sharey=True)
+orders = ["appeal", "random", "longest waiting, rotating", "need", "need, rotating"]
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.1), sharey=True)
 for ax, key, title in zip(axes, ["raised_ratio", "money_reaching_100plus_day_pets_ratio"],
                           ["Total raised", "Money reaching pets that waited 100+ days"]):
     for i, o in enumerate(orders):
         r, col = cmp[o][key], BLUE if o == "need, rotating" else GREY
         ax.plot([r["p5"], r["p95"]], [i, i], color=col, lw=2); ax.plot(r["median"], i, "o", color=col, ms=8)
         ax.annotate(f"{r['median']:.2f}×", (r["median"], i), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=9)
-    ax.axvline(1, color="#444", lw=1, ls=":"); ax.set_title(title, loc="left", fontsize=11); ax.set_ylim(-0.5, 3.6); ax.grid(axis="y", visible=False)
+    ax.axvline(1, color="#444", lw=1, ls=":"); ax.set_title(title, loc="left", fontsize=11); ax.set_ylim(-0.5, 4.6); ax.grid(axis="y", visible=False)
     ax.set_xlabel("times newest first (median, 90% range)")
-axes[0].set_yticks(range(4), ["best photo first", "random order", "need", "need, rotating (ours)"])
+axes[0].set_yticks(range(5), ["best photo first", "random order", "longest waiting, rotating", "need", "need, rotating (ours)"])
 plt.tight_layout(); plt.show()
+rv = fs["need_against_longest_waiting"]; q = rv["money_reaching_100plus_day_pets_ratio"]
+print(f"ours against longest waiting, rotating: {q['median']:.2f}x as much money to 100+ day pets "
+      f"(90% of worlds: {q['p5']:.2f} to {q['p95']:.2f}), more in {rv['worlds_where_need_sends_more']:.0%} of worlds")
 pd.DataFrame({o: {"more reaches 100+ day pets": c["worlds_with_more_to_100plus_day_pets"],
                   "raises at least as much": c["worlds_that_raise_at_least_as_much"]} for o, c in cmp.items()}).T.style.format(
     "{:.0%}").set_caption("Share of worlds where, compared with newest first…")
@@ -513,6 +516,29 @@ md("""
 the pets that really wait. Need without rotation raises less, because the same few pets fill up.
 Best-photo-first raises the most, but the extra money goes to pets that would have found a
 home soon anyway. This says how money moves **between** pets. It is not a forecast of how much people will give.
+
+**Most of the gain needs no model.** Putting the longest-waiting pets first, with the same rotation, gets most of the way.
+The model adds a little on top in most worlds, not all. Its clearer advantage is time, shown next.
+""")
+
+md("""
+### Where the model beats "longest waiting first"
+
+Imagine opening the feed on a random day:
+every listing was posted 0 to 90 days ago, and pets already adopted are gone. Who among the rest will still be
+there on day 100? The app's score also uses the days waited: it asks how likely the wait is *given* how long it has lasted.
+""")
+code("""
+import early_need
+with contextlib.redirect_stdout(io.StringIO()):
+    early_need.main()
+en = pd.DataFrame(json.loads((REPORTS / "early_need.json").read_text())).T
+en.style.format("{:.0%}").format("{:,.0f}", subset=["in the feed"]).format("{:.3f}", subset=["AUC, days waited", "AUC, need"])
+""")
+md("""
+**Reading it:** once a pet has waited a month or more, the calendar already says most of it and the model adds less. Its
+value is **early**: among pets listed for under 30 days, the model's top tenth is right about 7 times in 10, against 5 in 10
+for days waited. That is a month or more of care that can be funded sooner.
 """)
 
 md("""
@@ -557,7 +583,7 @@ check are our assumptions.
 """)
 
 md("""
-## 13. Copied listings (summary)
+## 13. Copied and fake listings (summary)
 
 Money attracts copies. Each new listing's photos are compared with earlier ones in two ways: a 256-bit
 fingerprint, and the embedding the photo model already computes. A match with another rescuer's listing
@@ -571,6 +597,20 @@ print(f"{r['identical_files_in_2plus_listings']} of {r['photos']:,} photos appea
 print(f"{c_['share']:.1%} of cover photos would be flagged for a person to check; of {dup['manual_check']['fingerprint_pairs_viewed'] + dup['manual_check']['lookalike_pairs_viewed']} flagged pairs viewed, all were real matches")
 pd.DataFrame({k: v for k, v in dup["edited_copies_found"].items() if isinstance(v, dict)}).T.rename(
     columns={"lookalike": "look-alike"}).style.format("{:.0%}").set_caption("Share of 1,200 edited copies found")
+""")
+md("""
+Two more checks stop listings that aren't a pet at all. The photo model's own ImageNet classifier knows 118 dog breeds and
+5 kinds of house cat; a listing goes to a person when **none** of its photos looks like one. A description goes to a person
+when fewer than half its words are ones the text model has seen (tested with the words of other rescuers only).
+Code: `ml/listing_checks.py`. The pictures without a pet are a small, easy set (wallpapers, objects, people, textures,
+screenshots), so expect a lower catch rate from someone who tries. A photo of *another* dog or cat passes.
+""")
+code("""
+lc = json.loads((REPORTS / "listing_checks.json").read_text()); a, b = lc["pet"], lc["words"]
+print(f"no photo shows a pet: {a['listings_with_no_photo_above']:.1%} of {a['covers']:,} real listings would be held; "
+      f"{a['non_pet_caught']} of {a['non_pet_pictures']} pictures without a pet caught")
+print(f"unreadable text: {b['flagged']} of {b['descriptions_checked']:,} real descriptions would be held; "
+      f"{b['nonsense_caught']} of {b['nonsense_examples']} nonsense examples caught")
 """)
 
 md("""

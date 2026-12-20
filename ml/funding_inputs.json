@@ -35,7 +35,7 @@
     "minutes_per_new_rescuer": {"low": 2, "central": 6, "high": 15, "basis": "ASSUMPTION. Match the bank account name to the identity check and handle the ones that fail."},
     "minutes_per_clinic_receipt": {"low": 2, "central": 4, "high": 8, "basis": "ASSUMPTION."},
     "new_listings_per_1000_visitors": {"low": 5, "central": 20, "high": 60, "basis": "ASSUMPTION. No published figure was found."},
-    "share_of_listings_checked": 0.02, "share_basis": "Copied photos or text: at most 2 in 100 (reports/duplicates.json).",
+    "share_of_listings_checked": 0.025, "share_basis": "Copied photos or text: at most 2 in 100 (reports/duplicates.json); no pet in any photo: 0.5 in 100 (reports/listing_checks.json).",
     "minutes_per_listing_check": {"low": 3, "central": 5, "high": 10, "basis": "ASSUMPTION."},
     "reports_per_1000_visitors": {"low": 0.5, "central": 1, "high": 3, "basis": "ASSUMPTION."},
     "minutes_per_report": {"low": 5, "central": 10, "high": 20, "basis": "ASSUMPTION."}

@@ -42,6 +42,7 @@ function buildLanguageSwitcher() {
 // left alone: within the same rescuer, vaccination and deworming show no effect on the wait.
 const DONE = { vaccination: { Vaccinated: 1 }, deworming: { Dewormed: 1 }, sterilisation: { Sterilized: 1 }, injury_treatment: { Health: 1 } };
 
+const DAYS_PER_MONTH = 30.4;
 const hidden = (review) => review === "held" || review === "removed";
 
 /** Goal, monthly plan, funding and feed score for every pet (cheap: predictions are computed once). */
@@ -67,7 +68,9 @@ export function enrich() {
     const needNow = Math.min(need.proba[4] / Math.max(survival(need.proba, waited), 1e-9), 1);
     const seen = p.demo.impressions + views(p.PetID);
     const score = share >= 1 || adopted || hidden(review) ? -1 : needNow * (1 - share) / (1 + seen / ROTATION);
-    return { ...p, pred, need, goal, plan, waited, ledger, raised, share, needNow, score, mine: p.mine ?? false, gifts: mine, adopted, review, hidden: adopted || hidden(review) };
+    // The model and the costs use the age when the pet was listed; people see today's age.
+    const Age = raw.Age + Math.floor(waited / DAYS_PER_MONTH);
+    return { ...p, Age, pred, need, goal, plan, waited, ledger, raised, share, needNow, score, mine: p.mine ?? false, gifts: mine, adopted, review, hidden: adopted || hidden(review) };
   });
   ctx.byId = new Map(ctx.pets.map((p) => [p.PetID, p]));
 }

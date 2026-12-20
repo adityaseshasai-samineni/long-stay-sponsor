@@ -4,7 +4,7 @@ import { breedName, capitalise, listingName, nameInSentence, speciesLabel, state
 import { goalItems, rm, shareBlock, waitBar, waitSummary } from "../assistant/card.js";
 import { activePlans, addView, changePlan, clearHistory, daysSince, filters, gifts, markSeen, nowMs, plans,
   setFilter, unread, updates } from "./store.js";
-import { remainingMedian } from "../stay/careDays.js";
+import { remainingMedian, survival } from "../stay/careDays.js";
 import { unpublish, verify } from "../published.js";
 import { canReport, REVIEW_GOAL } from "../safeguards/limits.js";
 import { addReview, clearReviews, decide, forget, openReviews, reportTimes, reviews } from "../safeguards/review.js";
@@ -25,6 +25,15 @@ const subline = (ctx, p) => [speciesLabel(p), t("age.short", { m: p.Age }), bree
 /** Wait from today for a pet already listed for a while (not the wait at listing time). */
 const waitNow = (p) => waitSummary({ medianDay: remainingMedian(p.pred.proba, p.waited) });
 
+/** Chance of waiting 100+ days for a pet that has already waited this long. */
+const chanceNow = (p) => Math.min(p.pred.proba[4] / Math.max(survival(p.pred.proba, p.waited), 1e-9), 1);
+const pct = (x) => `${Math.round(100 * x)}%`;
+const LAST_KNOWN_DAY = 91; // past this day every pet still here is on its way to 100+
+function waitChip(p) {
+  const w = waitNow(p);
+  return el("p", { class: `wait-chip band-${w.band}` }, p.waited >= LAST_KNOWN_DAY ? t("wait.bar.long") : t("wait.chance", { pct: pct(chanceNow(p)) }));
+}
+
 export function renderMessage(view, text, error = false) {
   view.replaceChildren(el("p", { class: error ? "error" : "loading" }, text));
 }
@@ -41,6 +50,8 @@ function progress(p, { short = false } = {}) {
 }
 
 // ------------------------------------------------------------------ feed
+const PAGE = 24;
+let shownCards = PAGE; // kept while moving between a pet and the feed
 export function renderFeed(view, ctx, { onChange }) {
   const f = filters();
   const states = [...new Set(ctx.pets.map((p) => p.State))]
@@ -69,12 +80,23 @@ export function renderFeed(view, ctx, { onChange }) {
       el("div", { class: "filters" }, speciesSeg, stateSel),
       el("p", { class: "hint" }, `${t("feed.count", { n: shown.length })}. ${t("feed.order")}`)),
     shown.length
-      ? el("ul", { class: "feed" }, shown.map((p) => feedCard(ctx, p)))
-      : el("p", { class: "empty" }, t("feed.empty")));
+      ? el("ul", { class: "feed" }, shown.slice(0, shownCards).map((p) => feedCard(ctx, p)))
+      : el("p", { class: "empty" }, t("feed.empty")),
+    shown.length > shownCards ? el("p", { class: "feed-more" }, el("button", { type: "button", class: "btn", onclick: () => {
+      const from = shownCards;
+      shownCards += PAGE;
+      onChange();
+      document.querySelectorAll(".pet-card h2 a")[from]?.focus({ preventScroll: true }); // keyboard users carry on at the first new pet
+    } }, t("feed.more"))) : "");
+}
+
+/** What the smallest monthly amount does for this pet. */
+function buys(p) {
+  const { amount, share } = p.plan.options[0];
+  return share === 1 ? t("feed.buysAll", { amount: rm(amount) }) : t("feed.buys", { amount: rm(amount), n: Math.max(Math.floor(amount / p.goal.daily_cost), 1) });
 }
 
 function feedCard(ctx, p) {
-  const w = waitNow(p);
   const href = `#/pet/${p.PetID}`;
   return el("li", { class: "pet-card" + (p.share >= 1 ? " funded" : "") },
     el("a", { href, class: "pet-photo", tabindex: -1, "aria-hidden": "true" }, picture(p)),
@@ -82,11 +104,12 @@ function feedCard(ctx, p) {
       p.mine ? el("p", { class: "mine-chip" }, t("pub.chip")) : null,
       el("h2", {}, el("a", { href }, petName(p))),
       el("p", { class: "pet-sub" }, subline(ctx, p)),
-      el("p", { class: `wait-chip band-${w.band}` }, w.bar),
+      waitChip(p),
       progress(p),
       el("p", { class: "hint" }, t("feed.listed", { n: p.waited })),
+      p.share < 1 ? el("p", { class: "buys" }, buys(p)) : null,
       p.share < 1 ? el("a", { class: "btn primary", href }, planFor(p.PetID) ? t("feed.sponsoring")
-        : t("feed.from", { amount: rm(p.plan.options[0].amount) })) : null));
+        : t("feed.sponsor", { name: nameInSentence(p) })) : null));
 }
 
 // ------------------------------------------------------------------ pet page
@@ -216,7 +239,9 @@ export function renderPet(view, ctx, id, { onChange, reload }) {
         p.hidden ? null : el("section", { class: "pet-wait" },
           el("h2", {}, t("wait.title")),
           el("p", { class: "wait-headline" }, w.short),
-          el("p", { class: "wait-line" }, `${w.line} ${t("wait.stillWaiting", { pct: `${Math.round(100 * p.pred.pLongStay)}%` })}`.trim()),
+          p.waited >= LAST_KNOWN_DAY ? null : el("p", { class: "wait-line" },
+            p.waited ? t("wait.now", { n: p.waited, pct: pct(chanceNow(p)) }) : t("wait.stillWaiting", { pct: pct(p.pred.pLongStay) })),
+          el("p", { class: "hint" }, t("wait.fromListing")),
           waitBar(p.pred.proba),
           el("p", { class: "hint" }, `${t("feed.listed", { n: p.waited })}. ${t("pet.need", { pct: p.need.percentile })}`)),
         p.hidden ? null : el("section", { class: "pet-goal" },
@@ -305,13 +330,12 @@ function withName(ctx, id, key, vars) {
 function planCard(ctx, plan, { onChange, undoable }) {
   const p = ctx.byId.get(plan.petId);
   if (!p) return null;
-  const w = waitNow(p);
   return el("li", { class: "plan-card" },
     el("a", { href: `#/pet/${p.PetID}`, class: "plan-pic", tabindex: -1, "aria-hidden": "true" }, picture(p)),
     el("div", { class: "plan-body" },
       el("h3", {}, petLink(ctx, p.PetID)),
       el("p", { class: "plan-amount" }, t("spon.perMonth", { amount: rm(plan.amount) })),
-      el("p", { class: `wait-chip band-${w.band}` }, w.bar),
+      waitChip(p),
       el("p", { class: "hint" }, t("spon.nextPay", { date: dateShort(nowMs(plan.next)) })),
       el("p", { class: "hint" }, t(plan.onAdopt === "move" ? "spon.willMove" : "spon.willStop")),
       el("button", { type: "button", class: "link quiet", onclick: () => undoable(changePlan(plan.id, { status: "ended" }), "spon.stopped") }, t("spon.stop"))));

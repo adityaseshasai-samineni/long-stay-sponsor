@@ -5,6 +5,7 @@ import { predictNeed, predictStay, sponsorEligibility } from "./stay/predict.js"
 import { descriptionLength } from "./stay/features.js";
 import { fundingGoal } from "./stay/costModel.js";
 import { decodeImage, scorePixels, photoTips } from "./photo/appeal.js";
+import { loadPetCheck } from "./photo/pet.js";
 
 const base = import.meta.env.BASE_URL;
 // Vite bundles the runtime's .wasm file next to our JS (no CDN, no copy step).
@@ -34,9 +35,9 @@ export function loadStay() {
 let photoPromise = null;
 export function loadPhoto() {
   photoPromise ??= (async () => {
-    const head = await json("models/photo_appeal.json");
+    const [head, petCheck] = await Promise.all([json("models/photo_appeal.json"), json("models/pet_check.json").then(loadPetCheck)]);
     const session = await ort.InferenceSession.create(base + "models/" + head.backbone_file);
-    return { head, session };
+    return { head, session, petCheck };
   })();
   return photoPromise;
 }
@@ -68,6 +69,6 @@ export async function needForAll(stay, listings) {
 
 export async function scorePhoto(photo, file) {
   const { pixels, width, height } = await decodeImage(file);
-  const res = await scorePixels(ort, photo.session, photo.head, pixels, width, height);
+  const res = await scorePixels(ort, photo.session, photo.head, photo.petCheck, pixels, width, height);
   return { ...res, tips: photoTips(res.stats, photo.head.tips ?? []) };
 }

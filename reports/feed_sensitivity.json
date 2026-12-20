@@ -47,6 +47,11 @@
    "median": 0.254,
    "p95": 0.317
   },
+  "longest waiting, rotating": {
+   "p5": 0.583,
+   "median": 0.652,
+   "p95": 0.717
+  },
   "need": {
    "p5": 0.703,
    "median": 0.833,
@@ -107,6 +112,30 @@
     "p95": 2.738
    }
   },
+  "longest waiting, rotating": {
+   "points_more_to_100plus_day_pets": {
+    "p5": 28.135,
+    "median": 35.885,
+    "p95": 46.228
+   },
+   "worlds_with_more_to_100plus_day_pets": 1.0,
+   "raised_ratio": {
+    "p5": 0.977,
+    "median": 1.06,
+    "p95": 1.329
+   },
+   "worlds_that_raise_at_least_as_much": 0.8,
+   "money_reaching_100plus_day_pets_ratio": {
+    "p5": 1.834,
+    "median": 2.408,
+    "p95": 3.54
+   },
+   "care_cost_covered_ratio": {
+    "p5": 1.051,
+    "median": 1.157,
+    "p95": 1.44
+   }
+  },
   "need": {
    "points_more_to_100plus_day_pets": {
     "p5": 38.678,
@@ -155,6 +184,14 @@
     "p95": 1.215
    }
   }
+ },
+ "need_against_longest_waiting": {
+  "money_reaching_100plus_day_pets_ratio": {
+   "p5": 0.883,
+   "median": 1.08,
+   "p95": 1.237
+  },
+  "worlds_where_need_sends_more": 0.792
  },
  "what_moves_raised_ratio_(rank correlation)": {
   "pull of an appealing photo": 0.07,

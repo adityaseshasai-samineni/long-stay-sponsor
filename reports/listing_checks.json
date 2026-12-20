@@ -1,0 +1,26 @@
+{
+ "pet": {
+  "min_chance": 0.03,
+  "covers": 14652,
+  "covers_below": 0.0162,
+  "listings_with_no_photo_above": 0.0054,
+  "pawpularity_photos": 9912,
+  "pawpularity_below": 0.0173,
+  "non_pet_pictures": 98,
+  "non_pet_caught": 87,
+  "of_these_plain_textures_and_patterns": {
+   "pictures": 45,
+   "caught": 34
+  },
+  "file_kb": 794
+ },
+ "words": {
+  "min_known": 0.5,
+  "min_words": 8,
+  "descriptions_checked": 13580,
+  "flagged": 1,
+  "lowest_0.1%_known_share": 0.643,
+  "nonsense_examples": 4,
+  "nonsense_caught": 4
+ }
+}

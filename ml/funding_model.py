@@ -64,7 +64,7 @@ def staff(funds: dict, vet: dict, case: str) -> dict:
     rescuers = funds["givers"]  # at most one new rescuer per giver
     receipts = (funds["raised_rm"] - funds["payment_fees_rm"]) * vet["share_of_cost"] / vet["average_bill_rm"]
     minutes = {"identity": rescuers * s["minutes_per_new_rescuer"][case], "receipts": receipts * s["minutes_per_clinic_receipt"][case],
-               "possible copies": s["new_listings_per_1000_visitors"][case] * s["share_of_listings_checked"] * s["minutes_per_listing_check"][case],
+               "flagged listings": s["new_listings_per_1000_visitors"][case] * s["share_of_listings_checked"] * s["minutes_per_listing_check"][case],
                "reports": s["reports_per_1000_visitors"][case] * s["minutes_per_report"][case]}
     checks = rescuers * s["identity_check_usd"] * IN["hosting"]["usd_to_myr"]
     total = sum(minutes.values())
